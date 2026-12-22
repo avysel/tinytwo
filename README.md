@@ -31,6 +31,10 @@ This build is signed with a local certificate and is not notarized. macOS may as
 
 The palette is a 4×10 grid with 36 symbols. Each filled cell shows a symbol and the key that inserts it. Default symbols of the same kind sit together: superscripts, comparisons, operators, fractions, and marks. Press that key, click the cell, or move with the arrow keys and press Return. `Esc` or a click outside the palette closes it and inserts nothing. The digit row is always labelled 1 to 0. Other labels follow the active layout. If you edit a cell, that edit stays with the layout where you made it.
 
+<p align="center">
+  <img src="docs/palette.png" alt="TinyTwo palette" width="640">
+</p>
+
 The palette title is Tiny Two. A small pin sits on the same row. With the pin off, inserting a symbol closes the palette. With the pin on, the palette stays open so you can insert another symbol. A click outside the palette still closes it.
 
 Left-click the menu bar icon to open the same palette. Right-click it for Settings, Launch at login, and Quit.
