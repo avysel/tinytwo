@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let labelSize = label.size(withAttributes: attrs)
             label.draw(
                 at: NSPoint(
-                    x: keyRect.minX + 2.4,
+                    x: keyRect.maxX - labelSize.width - 2.4,
                     y: keyRect.maxY - labelSize.height - 1.1
                 ),
                 withAttributes: attrs
