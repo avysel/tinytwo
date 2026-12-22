@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compute next version
+        id: version
+        run: python3 scripts/next_version.py --changelog changelog.md
+
+      - name: Stop when no release is needed
+        if: steps.version.outputs.skip == 'true'
+        run: echo "No release for ${{ steps.version.outputs.reason }}"
+
+      - name: Import signing certificate
+        if: steps.version.outputs.skip != 'true'
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$MACOS_CERTIFICATE_P12" ] || [ -z "$MACOS_CERTIFICATE_PASSWORD" ]; then
+            echo "Missing MACOS_CERTIFICATE_P12 or MACOS_CERTIFICATE_PASSWORD" >&2
+            exit 1
+          fi
+          CERT_PATH="$RUNNER_TEMP/tinytwo.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/tinytwo.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+          echo "$MACOS_CERTIFICATE_P12" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -k "$KEYCHAIN_PATH" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security find-certificate -c "TinyTwo Local Code Signing" -p "$KEYCHAIN_PATH" > "$RUNNER_TEMP/tinytwo.cer"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$RUNNER_TEMP/tinytwo.cer"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          echo "SIGNING_IDENTITY=TinyTwo Local Code Signing" >> "$GITHUB_ENV"
+
+      - name: Build signed app
+        if: steps.version.outputs.skip != 'true'
+        env:
+          TINYTWO_VERSION: ${{ steps.version.outputs.version }}
+          TINYTWO_BUILD: ${{ github.run_number }}
+        run: App/build.sh
+
+      - name: Check version in the built app
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' TinyTwo.app/Contents/Info.plist)
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' TinyTwo.app/Contents/Info.plist)
+          test "$VERSION" = "${{ steps.version.outputs.version }}"
+          test "$BUILD" = "${{ github.run_number }}"
+          codesign -dv TinyTwo.app
+
+      - name: Zip the app
+        if: steps.version.outputs.skip != 'true'
+        run: ditto -c -k --keepParent TinyTwo.app "TinyTwo-${{ steps.version.outputs.version }}.zip"
+
+      - name: Publish release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "TinyTwo ${{ steps.version.outputs.version }}" \
+            --notes-file changelog.md \
+            "TinyTwo-${{ steps.version.outputs.version }}.zip"

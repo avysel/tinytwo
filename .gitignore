@@ -1,0 +1,5 @@
+.DS_Store
+App/.build/
+TinyTwo.app/
+scripts/__pycache__/
+.signing/
