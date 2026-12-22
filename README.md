@@ -1,5 +1,9 @@
 # TinyTwo
 
+<p align="center">
+  <img src="docs/logo.png" alt="TinyTwo logo" width="160">
+</p>
+
 TinyTwo is a menu bar app for Mac. It inserts `²` with one shortcut, and other missing symbols from a small palette. The palette follows the active keyboard layout. The interface is in English.
 
 Some keyboard layouts have no `²` key, and other symbols such as `³`, `×`, `½`, or `→` are missing or slow to type. The character viewer works, but it interrupts writing. TinyTwo inserts those symbols and leaves the active layout unchanged.
