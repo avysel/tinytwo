@@ -390,6 +390,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if event.getIntegerValueField(.eventSourceUserData) == InsertionService.syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
+        if event.flags.contains(.maskCommand) {
+            return Unmanaged.passUnretained(event)
+        }
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
         if keyCode == 53 {
             DispatchQueue.main.async { [weak self] in self?.closePalette() }

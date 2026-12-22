@@ -138,7 +138,7 @@ The system SHALL place ≠ √ Δ ⁻ ∞ Ø π ¼ ≥ ½ ¾ ‰ µ × ₂ ✓ �
 - **THEN** all 36 symbols are present and none is duplicated
 
 ### Requirement: Keyboard palette flow
-The system SHALL open the palette with the default shortcut ⌃⌥S. After the palette is open, pressing an assigned key SHALL insert that cell's symbol. The match SHALL use the physical key code. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open. Pressing an empty cell key SHALL insert nothing. Digit keys SHALL work without Shift. A key SHALL be accepted even if ⌃ or ⌥ is still held.
+The system SHALL open the palette with the default shortcut ⌃⌥S. After the palette is open, pressing an assigned key SHALL insert that cell's symbol. The match SHALL use the physical key code. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open. Pressing an empty cell key SHALL insert nothing. Digit keys SHALL work without Shift. A key SHALL be accepted even if ⌃ or ⌥ is still held. A key event that includes Command SHALL pass through and SHALL NOT insert a symbol.
 
 #### Scenario: Insert from an assigned key
 - **WHEN** the palette is open, the pin is off, the active layout is French, and the user presses E
@@ -152,12 +152,20 @@ The system SHALL open the palette with the default shortcut ⌃⌥S. After the p
 - **WHEN** the palette is open and ⌃ or ⌥ is still held
 - **THEN** an assigned key still inserts its symbol
 
+#### Scenario: Command shortcut passes through
+- **WHEN** the palette is open, the active layout is French, and the user presses ⌘C
+- **THEN** no symbol is inserted and the Command shortcut reaches the frontmost app
+
 ### Requirement: Palette keyboard navigation
-While the palette is open, arrow keys SHALL move a selection among visible cells, Return SHALL insert the selected cell, Escape SHALL close without inserting, and a click SHALL still insert. This SHALL work on every layout.
+While the palette is open, arrow keys SHALL move a selection among visible cells, Return SHALL insert the selected cell, Escape SHALL close without inserting, and a click SHALL still insert. This SHALL work on every layout. An arrow key or Return that includes Command SHALL pass through and SHALL NOT move the selection or insert a symbol.
 
 #### Scenario: Arrows and Return insert
 - **WHEN** the palette is open and the user moves the selection with an arrow key, then presses Return
 - **THEN** the selected cell's symbol is inserted
+
+#### Scenario: Command arrow passes through
+- **WHEN** the palette is open and the user presses Command with an arrow key
+- **THEN** the selection does not move and the Command shortcut reaches the frontmost app
 
 ### Requirement: Mouse palette flow
 A click on a visible palette cell SHALL insert that cell's symbol into the app that was frontmost just before the palette interaction. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open.
