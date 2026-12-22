@@ -91,18 +91,18 @@ If the active layout yields no readable character for a key, the system SHALL la
 - **THEN** the label comes from the ASCII-capable Latin layout
 
 ### Requirement: Layout change updates the palette
-When the active keyboard layout changes, the system SHALL update palette labels and the default grid without relaunching the app. An input method SHALL use its underlying keyboard layout for this reading.
+When the active keyboard layout changes, the system SHALL update palette labels without relaunching the app. Default symbol positions SHALL stay the same. An input method SHALL use its underlying keyboard layout for this reading.
 
 #### Scenario: Switch layout while running
 - **WHEN** TinyTwo is running and the user switches the keyboard layout
-- **THEN** the next palette opening shows the labels and default grid of the new layout
+- **THEN** the next palette opening shows the labels of the new layout and the same default symbol positions, unless that layout has saved edits
 
 #### Scenario: Japanese or Chinese input method
 - **WHEN** a Japanese or Chinese input method is active
-- **THEN** palette labels and placement use that input method's keyboard layout
+- **THEN** palette labels use that input method's keyboard layout
 
 ### Requirement: Default grid layout
-The system SHALL show a 4×10 grid matching the 40 main keys. Assigned cells SHALL display the symbol and its key for the active layout. Empty cells SHALL stay hidden until a symbol is placed there. The default assigned symbols SHALL be: ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁰, ≈ ↑ ≠ √ Δ ⁻ ∞ Ø π, ← ↓ → ¼ ≥ ½ ¾ ‰ µ, and ≤ × ₂ ✓ • ✗ ÷ ±.
+The system SHALL show a 4×10 grid matching the 40 main keys. Assigned cells SHALL display the symbol and its key for the active layout. Empty cells SHALL stay hidden until a symbol is placed there. The default assigned symbols SHALL be: ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁰, ₂ ↑ ≈ ≠ ≤ ≥ × ÷ ± ⁻, ← ↓ → ¼ ½ ¾ ‰, and √ ∞ Δ π µ Ø ✓ ✗ •.
 
 #### Scenario: Default assigned count
 - **WHEN** the palette opens with default cells
@@ -115,37 +115,52 @@ The system SHALL show a 4×10 grid matching the 40 main keys. Assigned cells SHA
 | Row | | | | | | | | | | |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Digits | ¹ (1) | ² (2) | ³ (3) | ⁴ (4) | ⁵ (5) | ⁶ (6) | ⁷ (7) | ⁸ (8) | ⁹ (9) | ⁰ (0) |
-| Top | ≈ (A) | ↑ (Z) | ≠ (E) | √ (R) | Δ (T) | empty | ⁻ (U) | ∞ (I) | Ø (O) | π (P) |
-| Middle | ← (Q) | ↓ (S) | → (D) | ¼ (F) | ≥ (G) | ½ (H) | ¾ (J) | ‰ (K) | empty | µ (M) |
-| Bottom | ≤ (W) | × (X) | ₂ (C) | ✓ (V) | • (B) | ✗ (N) | empty | empty | ÷ (:) | ± (=) |
+| Top | ₂ (A) | ↑ (Z) | ≈ (E) | ≠ (R) | ≤ (T) | ≥ (Y) | × (U) | ÷ (I) | ± (O) | ⁻ (P) |
+| Middle | ← (Q) | ↓ (S) | → (D) | ¼ (F) | ½ (G) | ¾ (H) | ‰ (J) | empty | empty | empty |
+| Bottom | √ (W) | ∞ (X) | Δ (C) | π (V) | µ (B) | Ø (N) | ✓ (,) | ✗ (;) | • (:) | empty |
 
-### Requirement: Fixed symbols keep their keys
-On every layout, the default grid SHALL place ¹ through ⁰ on the digit row, ↑ on key 13, ← on 0, ↓ on 1, → on 2, ≈ on 12, ≤ on 6, ÷ on 47, and ± on 44.
+### Requirement: Default symbols keep their keys
+On every layout, the default grid SHALL place each symbol on the same physical key. Superscripts ¹ through ⁰ SHALL stay on the digit row. ↑ SHALL stay on key 13, ← on 0, ↓ on 1, and → on 2. Fractions ¼ ½ ¾ and ‰ SHALL stay on adjacent keys 3, 5, 4, and 38. Comparisons ≈ ≠ ≤ ≥ SHALL stay on adjacent keys 14, 15, 17, and 16. Operators × ÷ ± ⁻ SHALL stay on adjacent keys 32, 34, 31, and 35.
 
 #### Scenario: Arrows stay on the same keys
 - **WHEN** a default grid is built for a layout other than French
 - **THEN** ↑ ← ↓ → stay on key codes 13, 0, 1, and 2
 
-### Requirement: Other symbols follow the letter, then the reference key
-The system SHALL place ≠ √ Δ ⁻ ∞ Ø π ¼ ≥ ½ ¾ ‰ µ × ₂ ✓ • ✗ in that order. Each SHALL go on the free grid key that types its Latin letter. If that key is missing or taken, the symbol SHALL go on its AZERTY reference key if free. Otherwise it SHALL go on the first free grid key. The grid SHALL contain each of the 36 symbols once.
+#### Scenario: Fractions stay together
+- **WHEN** a default grid is built for any layout
+- **THEN** ¼ ½ ¾ sit on adjacent keys, in that order
 
-#### Scenario: Symbol moves with its letter
-- **WHEN** the active layout types E on a free grid key other than key 14
-- **THEN** ≠ is placed on the key that types E
+#### Scenario: Comparisons stay together
+- **WHEN** a default grid is built for any layout
+- **THEN** ≤ and ≥ sit on adjacent keys
+
+### Requirement: The default grid contains each symbol once
+The default grid SHALL contain each of the 36 symbols once.
 
 #### Scenario: No symbol is lost
 - **WHEN** a default grid is built for any layout
 - **THEN** all 36 symbols are present and none is duplicated
+
+### Requirement: Unmodified previous defaults migrate
+If a saved grid still shows the previous default symbols for that layout, the system SHALL replace it with the new default grid. A saved grid whose symbols the user has edited SHALL stay unchanged.
+
+#### Scenario: Previous French default is updated
+- **WHEN** the saved French grid is still the previous default and TinyTwo launches
+- **THEN** the palette shows the new grouped default grid
+
+#### Scenario: Edited grid stays
+- **WHEN** the user has changed a cell and TinyTwo launches
+- **THEN** the saved edited grid is kept
 
 ### Requirement: Keyboard palette flow
 The system SHALL open the palette with the default shortcut ⌃⌥S. After the palette is open, pressing an assigned key SHALL insert that cell's symbol. The match SHALL use the physical key code. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open. Pressing an empty cell key SHALL insert nothing. Digit keys SHALL work without Shift. A key SHALL be accepted even if ⌃ or ⌥ is still held. A key event that includes Command SHALL pass through and SHALL NOT insert a symbol.
 
 #### Scenario: Insert from an assigned key
 - **WHEN** the palette is open, the pin is off, the active layout is French, and the user presses E
-- **THEN** ≠ is inserted and the palette closes
+- **THEN** ≈ is inserted and the palette closes
 
 #### Scenario: Empty cell inserts nothing
-- **WHEN** the palette is open, the active layout is French, and the user presses Y
+- **WHEN** the palette is open, the active layout is French, and the user presses L
 - **THEN** no character is inserted
 
 #### Scenario: Keys work while modifiers remain held
@@ -346,7 +361,7 @@ Settings SHALL display shortcut keys according to the active keyboard layout.
 - **THEN** the displayed shortcut keys match the new layout
 
 ### Requirement: Cell order stays stable
-The system SHALL NOT change cell order on its own while the keyboard layout stays the same. Each visible cell SHALL display its key. When the layout changes, the system SHALL show that layout's grid.
+The system SHALL NOT change cell order on its own while the keyboard layout stays the same. Each visible cell SHALL display its key. When the layout changes, the system SHALL show that layout's saved grid, or the default grid with the new labels.
 
 #### Scenario: Order unchanged after use
 - **WHEN** the user inserts several symbols and reopens the palette without changing layout
@@ -354,7 +369,7 @@ The system SHALL NOT change cell order on its own while the keyboard layout stay
 
 #### Scenario: Layout change shows that layout's grid
 - **WHEN** the user changes the keyboard layout and reopens the palette
-- **THEN** the palette shows the grid and key labels of the new layout
+- **THEN** the palette shows the key labels of the new layout, and that layout's saved grid or the default grid
 
 ### Requirement: Cells can be edited and moved
 The user SHALL be able to assign another character to a cell and move a cell by drag and drop. A modified or moved cell SHALL remain after a restart, for the layout on which it was edited.

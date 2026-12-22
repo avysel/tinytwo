@@ -23,12 +23,12 @@ enum PlacementTests {
             print("FAIL French layout missing")
             return 1
         }
-        let cells = GridPlacement.cells(charactersByKeyCode: characters, labelsByKeyCode: labels)
+        let cells = GridPlacement.cells(labelsByKeyCode: labels)
         let expected: [UInt16: String] = [
             18: "¹", 19: "²", 20: "³", 21: "⁴", 23: "⁵", 22: "⁶", 26: "⁷", 28: "⁸", 25: "⁹", 29: "⁰",
-            12: "≈", 13: "↑", 14: "≠", 15: "√", 17: "Δ", 32: "⁻", 34: "∞", 31: "Ø", 35: "π",
-            0: "←", 1: "↓", 2: "→", 3: "¼", 5: "≥", 4: "½", 38: "¾", 40: "‰", 41: "µ",
-            6: "≤", 7: "×", 8: "₂", 9: "✓", 11: "•", 45: "✗", 47: "÷", 44: "±"
+            12: "₂", 13: "↑", 14: "≈", 15: "≠", 17: "≤", 16: "≥", 32: "×", 34: "÷", 31: "±", 35: "⁻",
+            0: "←", 1: "↓", 2: "→", 3: "¼", 5: "½", 4: "¾", 38: "‰",
+            6: "√", 7: "∞", 8: "Δ", 9: "π", 11: "µ", 45: "Ø", 46: "✓", 43: "✗", 47: "•"
         ]
         var failures = 0
         for cell in cells {
@@ -39,9 +39,56 @@ enum PlacementTests {
             }
         }
         if failures == 0 {
-            print("PASS French AZERTY matches the PRD grid")
+            print("PASS French AZERTY matches the default grid")
+        }
+        failures += checkGroupedSymbols(cells)
+        failures += checkLegacyFrenchDefault(characters: characters, labels: labels)
+        return failures == 0 ? 0 : 1
+    }
+
+    static func checkGroupedSymbols(_ cells: [PaletteCell]) -> Int {
+        let byKey = Dictionary(uniqueKeysWithValues: cells.map { ($0.keyCode, $0.symbol) })
+        let groups: [(String, [UInt16], [String])] = [
+            ("fractions", [3, 5, 4, 38], ["¼", "½", "¾", "‰"]),
+            ("comparisons", [14, 15, 17, 16], ["≈", "≠", "≤", "≥"]),
+            ("operators", [32, 34, 31, 35], ["×", "÷", "±", "⁻"]),
+            ("arrows", [0, 1, 2], ["←", "↓", "→"]),
+            ("marks", [46, 43, 47], ["✓", "✗", "•"])
+        ]
+        var failures = 0
+        for (name, keys, symbols) in groups {
+            let got = keys.map { byKey[$0] ?? nil }
+            if got != symbols {
+                print("FAIL grouped \(name): got \(got) want \(symbols)")
+                failures += 1
+            }
+        }
+        if byKey[13] != "↑" {
+            print("FAIL grouped arrows: up is \(byKey[13].flatMap { $0 } ?? "nil")")
+            failures += 1
+        }
+        if failures == 0 {
+            print("PASS default symbols are grouped by style")
         }
         return failures == 0 ? 0 : 1
+    }
+
+    static func checkLegacyFrenchDefault(characters: [UInt16: String], labels: [UInt16: String]) -> Int {
+        let legacy = GridPlacement.legacyPlace(charactersByKeyCode: characters)
+        let legacyCells = GridPlacement.keyCodes.enumerated().map { index, key in
+            PaletteCell(
+                id: index,
+                keyCode: key,
+                keyLabel: labels[key] ?? "",
+                symbol: legacy[key]
+            )
+        }
+        if GridPlacement.isLegacyDefault(legacyCells, charactersByKeyCode: characters) {
+            print("PASS previous French default is recognized for migration")
+            return 0
+        }
+        print("FAIL previous French default is not recognized for migration")
+        return 1
     }
 
     static func checkLayouts() -> Int {
@@ -80,14 +127,14 @@ enum PlacementTests {
     }
 
     static func checkLayout(name: String, id: String) -> Int {
-        guard let characters = KeyboardLayout.characters(forLayoutID: id),
+        guard KeyboardLayout.characters(forLayoutID: id) != nil,
               let labels = KeyboardLayout.labels(forLayoutID: id)
         else {
             print("FAIL \(name): layout missing")
             return 1
         }
-        let first = GridPlacement.place(charactersByKeyCode: characters)
-        let second = GridPlacement.place(charactersByKeyCode: characters)
+        let first = GridPlacement.place()
+        let second = GridPlacement.place()
         let symbols = first.values.sorted()
         let unique = Set(symbols)
         var failures = 0

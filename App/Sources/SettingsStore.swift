@@ -21,6 +21,7 @@ final class SettingsStore {
     var cells: [PaletteCell] {
         get {
             migrateLegacyCellsIfNeeded()
+            migrateLegacyDefaultGridIfNeeded()
             let layoutID = KeyboardLayout.currentLayoutID()
             if let stored = cellsByLayout()[layoutID], stored.count == GridModel.cellCount {
                 return GridModel.refreshedLabels(stored)
@@ -29,6 +30,7 @@ final class SettingsStore {
         }
         set {
             migrateLegacyCellsIfNeeded()
+            migrateLegacyDefaultGridIfNeeded()
             var all = cellsByLayout()
             all[KeyboardLayout.currentLayoutID()] = newValue
             save(all)
@@ -72,6 +74,23 @@ final class SettingsStore {
         KeyboardShortcuts.reset(.openPalette, .insertSquared, .insertCubed)
         for id in 0..<GridModel.cellCount {
             KeyboardShortcuts.setShortcut(nil, for: .cellShortcut(id))
+        }
+    }
+
+    private func migrateLegacyDefaultGridIfNeeded() {
+        var all = cellsByLayout()
+        var changed = false
+        for (layoutID, stored) in all {
+            guard stored.count == GridModel.cellCount,
+                  let characters = KeyboardLayout.characters(forLayoutID: layoutID),
+                  GridPlacement.isLegacyDefault(stored, charactersByKeyCode: characters)
+            else { continue }
+            let labels = KeyboardLayout.labels(forLayoutID: layoutID) ?? [:]
+            all[layoutID] = GridPlacement.cells(labelsByKeyCode: labels)
+            changed = true
+        }
+        if changed {
+            save(all)
         }
     }
 

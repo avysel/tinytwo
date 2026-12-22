@@ -13,10 +13,7 @@ enum GridModel {
     static let cellCount = 40
 
     static var defaultCells: [PaletteCell] {
-        GridPlacement.cells(
-            charactersByKeyCode: KeyboardLayout.currentCharacters(),
-            labelsByKeyCode: KeyboardLayout.currentLabels()
-        )
+        GridPlacement.cells(labelsByKeyCode: KeyboardLayout.currentLabels())
     }
 
     static func assignedCount(in cells: [PaletteCell]) -> Int {

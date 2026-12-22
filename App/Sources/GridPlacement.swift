@@ -12,19 +12,30 @@ enum GridPlacement {
 
     static let symbols = [
         "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹", "⁰",
-        "≈", "↑", "≠", "√", "Δ", "⁻", "∞", "Ø", "π",
-        "←", "↓", "→", "¼", "≥", "½", "¾", "‰", "µ",
-        "≤", "×", "₂", "✓", "•", "✗", "÷", "±"
+        "₂", "↑", "≈", "≠", "≤", "≥", "×", "÷", "±", "⁻",
+        "←", "↓", "→", "¼", "½", "¾", "‰",
+        "√", "∞", "Δ", "π", "µ", "Ø", "✓", "✗", "•"
     ]
 
     private static let fixed: [(UInt16, String)] = [
+        (18, "¹"), (19, "²"), (20, "³"), (21, "⁴"), (23, "⁵"),
+        (22, "⁶"), (26, "⁷"), (28, "⁸"), (25, "⁹"), (29, "⁰"),
+        (12, "₂"), (13, "↑"), (14, "≈"), (15, "≠"), (17, "≤"),
+        (16, "≥"), (32, "×"), (34, "÷"), (31, "±"), (35, "⁻"),
+        (0, "←"), (1, "↓"), (2, "→"), (3, "¼"), (5, "½"),
+        (4, "¾"), (38, "‰"),
+        (6, "√"), (7, "∞"), (8, "Δ"), (9, "π"), (11, "µ"),
+        (45, "Ø"), (46, "✓"), (43, "✗"), (47, "•")
+    ]
+
+    private static let legacyFixed: [(UInt16, String)] = [
         (18, "¹"), (19, "²"), (20, "³"), (21, "⁴"), (23, "⁵"),
         (22, "⁶"), (26, "⁷"), (28, "⁸"), (25, "⁹"), (29, "⁰"),
         (13, "↑"), (0, "←"), (1, "↓"), (2, "→"),
         (12, "≈"), (6, "≤"), (47, "÷"), (44, "±")
     ]
 
-    private static let letterBound: [(letter: String, symbol: String, reference: UInt16)] = [
+    private static let legacyLetterBound: [(letter: String, symbol: String, reference: UInt16)] = [
         ("e", "≠", 14), ("r", "√", 15), ("t", "Δ", 17), ("u", "⁻", 32),
         ("i", "∞", 34), ("o", "Ø", 31), ("p", "π", 35),
         ("f", "¼", 3), ("g", "≥", 5), ("h", "½", 4), ("j", "¾", 38),
@@ -33,16 +44,34 @@ enum GridPlacement {
         ("n", "✗", 45)
     ]
 
-    static func place(charactersByKeyCode: [UInt16: String]) -> [UInt16: String] {
+    static func place() -> [UInt16: String] {
+        Dictionary(uniqueKeysWithValues: fixed)
+    }
+
+    static func cells(labelsByKeyCode: [UInt16: String]) -> [PaletteCell] {
+        cells(placed: place(), labelsByKeyCode: labelsByKeyCode)
+    }
+
+    static func isLegacyDefault(
+        _ cells: [PaletteCell],
+        charactersByKeyCode: [UInt16: String]
+    ) -> Bool {
+        let legacy = legacyPlace(charactersByKeyCode: charactersByKeyCode)
+        guard cells.count == keyCodes.count else { return false }
+        let storedByID = Dictionary(uniqueKeysWithValues: cells.map { ($0.id, $0.symbol) })
+        return keyCodes.indices.allSatisfy { storedByID[$0] == legacy[keyCodes[$0]] }
+    }
+
+    static func legacyPlace(charactersByKeyCode: [UInt16: String]) -> [UInt16: String] {
         var placed: [UInt16: String] = [:]
         var used = Set<UInt16>()
 
-        for (key, symbol) in fixed {
+        for (key, symbol) in legacyFixed {
             placed[key] = symbol
             used.insert(key)
         }
 
-        for item in letterBound {
+        for item in legacyLetterBound {
             let key = letterKey(item.letter, in: charactersByKeyCode, used: used)
                 ?? free(item.reference, used: used)
                 ?? firstFree(used: used)
@@ -54,12 +83,11 @@ enum GridPlacement {
         return placed
     }
 
-    static func cells(
-        charactersByKeyCode: [UInt16: String],
+    private static func cells(
+        placed: [UInt16: String],
         labelsByKeyCode: [UInt16: String]
     ) -> [PaletteCell] {
-        let placed = place(charactersByKeyCode: charactersByKeyCode)
-        return keyCodes.enumerated().map { index, key in
+        keyCodes.enumerated().map { index, key in
             PaletteCell(
                 id: index,
                 keyCode: key,
