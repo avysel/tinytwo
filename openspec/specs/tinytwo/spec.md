@@ -168,11 +168,15 @@ While the palette is open, arrow keys SHALL move a selection among visible cells
 - **THEN** the selection does not move and the Command shortcut reaches the frontmost app
 
 ### Requirement: Mouse palette flow
-A click on a visible palette cell SHALL insert that cell's symbol into the app that was frontmost just before the palette interaction. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open.
+A click on a visible palette cell SHALL insert that cell's symbol into the app that is frontmost at insertion time. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open.
 
 #### Scenario: Click inserts into the previous app
 - **WHEN** the user opens the palette from the menu bar icon and clicks a cell
 - **THEN** that cell's symbol is inserted in the app used just before
+
+#### Scenario: Pinned click follows the current app
+- **WHEN** the pin is on, the palette is open, the user switches to another app, and then clicks a cell
+- **THEN** that cell's symbol is inserted in the app that is frontmost at the click
 
 ### Requirement: Palette position
 The system SHALL open the keyboard palette near the caret. If the caret position is unknown, the system SHALL open the palette near the mouse. The system SHALL show the palette in less than 100 ms as a proposed target.
@@ -197,7 +201,7 @@ Escape or a click outside the palette SHALL close it without inserting a symbol.
 - **THEN** the palette closes and no symbol is inserted
 
 ### Requirement: Palette does not take the text focus
-Opening the palette SHALL leave the current app in the foreground so insertion still targets that app's text field. Toggling the pin or inserting while the pin is on SHALL also leave that app in the foreground.
+Opening the palette SHALL leave the current app in the foreground so insertion still targets that app's text field. Toggling the pin SHALL leave that app in the foreground. Inserting while the pin is on SHALL leave the app that is frontmost at insertion time in the foreground.
 
 #### Scenario: Frontmost app stays frontmost
 - **WHEN** the palette opens from the keyboard
@@ -206,6 +210,10 @@ Opening the palette SHALL leave the current app in the foreground so insertion s
 #### Scenario: Typing continues after a pinned insertion
 - **WHEN** the pin is on and the user inserts a symbol from the palette
 - **THEN** the next typed characters appear in the same text field at the caret
+
+#### Scenario: Pinned insertion stays in the current app
+- **WHEN** the pin is on, the palette is open, the user switches to another app, and then inserts a symbol from the palette
+- **THEN** the symbol is inserted in that other app and that app stays frontmost
 
 ### Requirement: Palette pin control
 The palette SHALL show a small pin control. The pin SHALL start off. A click on the pin SHALL toggle it and SHALL NOT insert a symbol. While the palette is open, the pin SHALL show whether it is on or off.

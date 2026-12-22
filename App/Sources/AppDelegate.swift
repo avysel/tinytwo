@@ -184,7 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         previousApp = NSWorkspace.shared.frontmostApplication
         palette.reload(cells: SettingsStore.shared.cells)
         palette.onPinToggle = { [weak self] _ in
-            self?.previousApp?.activate()
+            self?.keepInsertionTargetFrontmost()
         }
         paletteOpenedAt = CFAbsoluteTimeGetCurrent()
         if fromMenuBar {
@@ -206,10 +206,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !SettingsStore.shared.palettePinned {
             closePalette()
         }
-        previousApp?.activate()
-        let targetPID = previousApp?.processIdentifier
+        let target = insertionTarget()
+        previousApp = target
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier != target?.processIdentifier {
+            target?.activate()
+        }
+        let targetPID = target?.processIdentifier
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
             InsertionService.insert(symbol, to: targetPID)
+        }
+    }
+
+    private func insertionTarget() -> NSRunningApplication? {
+        if let frontmost = NSWorkspace.shared.frontmostApplication,
+           frontmost.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            return frontmost
+        }
+        return previousApp
+    }
+
+    private func keepInsertionTargetFrontmost() {
+        guard let target = insertionTarget() else { return }
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier != target.processIdentifier {
+            target.activate()
         }
     }
 
