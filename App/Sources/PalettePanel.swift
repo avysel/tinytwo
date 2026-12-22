@@ -148,7 +148,7 @@ final class PalettePanel: NSPanel {
     }
 
     private func cocoaPoint(fromQuartz point: CGPoint) -> NSPoint {
-        let height = NSScreen.screens.map(\.frame.maxY).max() ?? 0
+        let height = NSScreen.screens.first?.frame.maxY ?? 0
         return NSPoint(x: point.x, y: height - point.y)
     }
 }

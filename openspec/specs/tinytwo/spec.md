@@ -179,11 +179,15 @@ A click on a visible palette cell SHALL insert that cell's symbol into the app t
 - **THEN** that cell's symbol is inserted in the app that is frontmost at the click
 
 ### Requirement: Palette position
-The system SHALL open the keyboard palette near the caret. If the caret position is unknown, the system SHALL open the palette near the mouse. The system SHALL show the palette in less than 100 ms as a proposed target.
+The system SHALL open the keyboard palette near the caret. If the caret position is unknown, the system SHALL open the palette near the mouse. The vertical placement SHALL use the primary screen height when converting that point. The system SHALL show the palette in less than 100 ms as a proposed target.
 
 #### Scenario: Unknown caret falls back to the mouse
 - **WHEN** the caret position cannot be read and the user opens the palette from the keyboard
 - **THEN** the palette appears near the mouse
+
+#### Scenario: Secondary screen above the primary screen
+- **WHEN** a secondary screen extends above the primary screen and the user opens the keyboard palette
+- **THEN** the palette appears near the caret or the mouse on the screen that contains that point
 
 ### Requirement: Dismiss without inserting
 Escape or a click outside the palette SHALL close it without inserting a symbol. This SHALL happen whether the pin is on or off. A click on the pin SHALL NOT count as an outside click.
