@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TinyTwo — The missing ² key on Mac</title>
-    <meta name="description" content="TinyTwo is a menu bar app for Mac. One shortcut inserts ². A small palette holds the other hard-to-reach symbols.">
+    <meta name="description" content="TinyTwo is a menu bar app for Mac. One shortcut inserts each superscript digit from ¹ to ⁰. A small palette holds the other hard-to-reach symbols.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
   </head>
@@ -27,7 +27,7 @@
         <div class="keycap" aria-hidden="true"><span>2</span></div>
         <div>
           <h1>The missing ² key, on Mac.</h1>
-          <p class="lede">One shortcut inserts ². A small palette holds the other hard-to-reach symbols. The active keyboard layout stays unchanged.</p>
+          <p class="lede">One shortcut inserts each superscript digit from ¹ to ⁰. A small palette holds the other hard-to-reach symbols. The active keyboard layout stays unchanged.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/avysel/tinytwo/releases/latest">Download for Mac</a>
             <button class="btn btn-ghost" type="button" id="try-two">Try ²</button>
@@ -35,6 +35,24 @@
           </div>
         </div>
       </div>
+
+      <section>
+        <h2>Three gestures</h2>
+        <div class="gestures">
+          <div class="gesture">
+            <kbd>⌃⌥1</kbd>
+            <p>⌃⌥1 through ⌃⌥0 insert ¹ through ⁰ at the caret.</p>
+          </div>
+          <div class="gesture">
+            <kbd>⌃⌥S</kbd>
+            <p>Opens the grid near the caret. Press the key shown on a cell.</p>
+          </div>
+          <div class="gesture">
+            <kbd>Click</kbd>
+            <p>The menu bar icon opens the same palette.</p>
+          </div>
+        </div>
+      </section>
 
       <section id="demo">
         <h2>In the text</h2>
@@ -57,26 +75,8 @@
         <h2>Settings</h2>
         <p class="customize">Right-click the menu bar icon. Change a shortcut, give a palette symbol its own shortcut, or edit the grid: replace a character, or drag a cell onto another. The edit stays with the keyboard layout where you made it. Restore defaults puts the original shortcuts and grid back.</p>
         <figure class="settings-shot">
-          <img src="settings.png" width="1360" height="1294" alt="TinyTwo Settings window with shortcut fields, Launch at login, and the editable palette grid">
+          <img src="settings.png" width="1360" height="1312" alt="TinyTwo Settings window with the palette shortcut, the featured ² shortcut, the Control-Option plus key explanation, and the editable palette grid">
         </figure>
-      </section>
-
-      <section>
-        <h2>Three gestures</h2>
-        <div class="gestures">
-          <div class="gesture">
-            <kbd>⌃⌥2</kbd>
-            <p>Inserts ² at the caret. ⌃⌥3 inserts ³.</p>
-          </div>
-          <div class="gesture">
-            <kbd>⌃⌥S</kbd>
-            <p>Opens the grid near the caret. Press the key shown on a cell.</p>
-          </div>
-          <div class="gesture">
-            <kbd>Click</kbd>
-            <p>The menu bar icon opens the same palette.</p>
-          </div>
-        </div>
       </section>
 
       <section>

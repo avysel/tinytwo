@@ -34,7 +34,7 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
 
     convenience init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 680, height: 620),
+            contentRect: NSRect(x: 0, y: 0, width: 680, height: 624),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
@@ -70,16 +70,21 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
     }
 
     private func makeContent() -> NSView {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 680, height: 620))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 680, height: 624))
 
         let title = NSTextField(labelWithString: "Settings")
         title.font = .boldSystemFont(ofSize: 20)
-        title.frame = NSRect(x: 20, y: 575, width: 200, height: 28)
+        title.frame = NSRect(x: 20, y: 579, width: 200, height: 28)
         root.addSubview(title)
 
-        addRecorderRow(to: root, title: "Open palette", name: .openPalette, y: 535)
-        addRecorderRow(to: root, title: "Insert ²", name: .insertSquared, y: 500)
-        addRecorderRow(to: root, title: "Insert ³", name: .insertCubed, y: 465)
+        addRecorderRow(to: root, title: "Open palette", name: .openPalette, y: 539)
+        addRecorderRow(to: root, title: "Insert ²", name: .insertSquared, y: 504, emphasized: true)
+
+        let digitHint = NSTextField(wrappingLabelWithString: "")
+        digitHint.attributedStringValue = Self.digitShortcutHint()
+        digitHint.frame = NSRect(x: 20, y: 466, width: 640, height: 32)
+        root.addSubview(digitHint)
+
         extraCellPopup.frame = NSRect(x: 20, y: 430, width: 240, height: 26)
         extraCellPopup.target = self
         extraCellPopup.action = #selector(extraCellChanged)
@@ -146,8 +151,32 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
         return root
     }
 
-    private func addRecorderRow(to root: NSView, title: String, name: KeyboardShortcuts.Name, y: CGFloat) {
+    private static func digitShortcutHint() -> NSAttributedString {
+        let regular: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 12),
+            .foregroundColor: NSColor.secondaryLabelColor
+        ]
+        let bold: [NSAttributedString.Key: Any] = [
+            .font: NSFont.boldSystemFont(ofSize: 12),
+            .foregroundColor: NSColor.secondaryLabelColor
+        ]
+        let hint = NSMutableAttributedString(string: "⌃⌥2 is the key shortcut. ", attributes: regular)
+        hint.append(NSAttributedString(string: "⌃⌥ + key", attributes: bold))
+        hint.append(NSAttributedString(string: " inserts the matching character.", attributes: regular))
+        return hint
+    }
+
+    private func addRecorderRow(
+        to root: NSView,
+        title: String,
+        name: KeyboardShortcuts.Name,
+        y: CGFloat,
+        emphasized: Bool = false
+    ) {
         let label = NSTextField(labelWithString: title)
+        if emphasized {
+            label.font = .boldSystemFont(ofSize: 13)
+        }
         label.frame = NSRect(x: 20, y: y + 4, width: 240, height: 20)
         root.addSubview(label)
         let recorder = KeyboardShortcuts.RecorderCocoa(for: name) { [weak self] shortcut in
