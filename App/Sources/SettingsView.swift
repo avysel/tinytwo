@@ -160,8 +160,7 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
             .font: NSFont.boldSystemFont(ofSize: 12),
             .foregroundColor: NSColor.secondaryLabelColor
         ]
-        let hint = NSMutableAttributedString(string: "⌃⌥2 is the key shortcut. ", attributes: regular)
-        hint.append(NSAttributedString(string: "⌃⌥ + key", attributes: bold))
+        let hint = NSMutableAttributedString(string: "⌃⌥ + key", attributes: bold)
         hint.append(NSAttributedString(string: " inserts the matching character.", attributes: regular))
         return hint
     }
