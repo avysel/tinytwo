@@ -44,7 +44,7 @@ The palette is a 4×10 grid with 36 symbols. Each filled cell shows a symbol and
   <img src="docs/palette.png" alt="TinyTwo palette" width="640">
 </p>
 
-The palette title is Tiny Two. A small pin sits on the same row. A label under the grid says that `⌃⌥⌘ + key` inserts the matching character. With the pin off, inserting a symbol closes the palette. With the pin on, the palette stays open so you can insert another symbol. A click outside the palette still closes it.
+The palette title is Tiny Two. A small pin sits on the same row. A label under the grid says that `⌃⌥⌘ + key` inserts the matching character. When a symbol is inserted, the activated cell presses like a key. With the pin off, inserting a symbol closes the palette. With the pin on, the palette stays open so you can insert another symbol. A click outside the palette still closes it.
 
 Left-click the menu bar icon to open the same palette. Right-click it for Settings, Launch at login, About TinyTwo, and Quit.
 

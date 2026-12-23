@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var escapeHandlerRef: EventHandlerRef?
     private var paletteOpenedAt: CFAbsoluteTime = 0
     private var lastOpenDurationMs: Double = 0
+    private var paletteInsertLocked = false
     private var chordArmed = false
     private var chordConsumed = false
     private var familySessionActive = false
@@ -220,8 +221,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func insertFromPalette(_ cell: PaletteCell) {
         guard let symbol = cell.symbol, !symbol.isEmpty else { return }
-        if !SettingsStore.shared.palettePinned {
-            closePalette()
+        guard !paletteInsertLocked else { return }
+        let pinned = SettingsStore.shared.palettePinned
+        if !pinned {
+            paletteInsertLocked = true
+        }
+        palette.playPress(for: cell, returnsToRest: pinned) { [weak self] in
+            guard let self, !pinned else { return }
+            self.closePalette()
         }
         let target = insertionTarget()
         previousApp = target
@@ -250,6 +257,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func closePalette() {
+        paletteInsertLocked = false
+        palette.clearPress()
         stopEscapeCancel()
         stopOutsideClickMonitors()
         palette.orderOut(nil)
