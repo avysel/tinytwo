@@ -165,11 +165,11 @@ If a saved grid still shows the previous default symbols for that layout, the sy
 - **THEN** the saved edited grid is kept
 
 ### Requirement: Keyboard palette flow
-The system SHALL open the palette by releasing the base combination. After the palette is open, pressing an assigned key SHALL insert that cell's symbol by physical key code. Pin off closes the palette; pin on keeps it open. An empty cell inserts nothing. Digit keys work without Shift. A held base-combination modifier SHALL NOT block insertion. Command without the rest of the base combination SHALL pass through.
+The system SHALL open the palette by releasing the base combination. After the palette is open, pressing an assigned key SHALL insert that cell's symbol by physical key code. Pin off shows the press, then closes the palette; pin on keeps it open. An empty cell inserts nothing. Digit keys work without Shift. A held base-combination modifier SHALL NOT block insertion. Command without the rest of the base combination SHALL pass through.
 
 #### Scenario: Insert from an assigned key
 - **WHEN** the palette is open, the pin is off, the active layout is French, and the user presses E
-- **THEN** ≈ is inserted and the palette closes
+- **THEN** the cell for E shows the press, ≈ is inserted, and the palette closes after the press
 
 #### Scenario: Empty cell inserts nothing
 - **WHEN** the palette is open, the active layout is French, and the user presses L
@@ -184,22 +184,22 @@ The system SHALL open the palette by releasing the base combination. After the p
 - **THEN** no symbol is inserted and the Command shortcut reaches the frontmost app
 
 ### Requirement: Palette keyboard navigation
-While the palette is open, arrow keys SHALL move a selection among visible cells, Return SHALL insert the selected cell, Escape SHALL close without inserting, and a click SHALL still insert. This SHALL work on every layout. An arrow key or Return that includes Command SHALL pass through and SHALL NOT move the selection or insert a symbol.
+While the palette is open, arrow keys SHALL move a selection among visible cells, Return SHALL insert the selected cell, Escape SHALL close without inserting, and a click SHALL still insert. Return SHALL show the same press as a click or an assigned key. This SHALL work on every layout. An arrow key or Return that includes Command SHALL pass through and SHALL NOT move the selection or insert a symbol.
 
 #### Scenario: Arrows and Return insert
 - **WHEN** the palette is open and the user moves the selection with an arrow key, then presses Return
-- **THEN** the selected cell's symbol is inserted
+- **THEN** the selected cell shows the press and that cell's symbol is inserted
 
 #### Scenario: Command arrow passes through
 - **WHEN** the palette is open and the user presses Command with an arrow key
 - **THEN** the selection does not move and the Command shortcut reaches the frontmost app
 
 ### Requirement: Mouse palette flow
-A click on a visible palette cell SHALL insert that cell's symbol into the app that is frontmost at insertion time. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open.
+A click on a visible palette cell SHALL insert that cell's symbol into the app that is frontmost at insertion time. The clicked cell SHALL show the short press. If the pin is off, the palette SHALL stay visible for that press, then close. If the pin is on, the palette SHALL stay open.
 
 #### Scenario: Click inserts into the previous app
 - **WHEN** the user opens the palette from the menu bar icon and clicks a cell
-- **THEN** that cell's symbol is inserted in the app used just before
+- **THEN** that cell shows the press and that cell's symbol is inserted in the app used just before
 
 #### Scenario: Pinned click follows the current app
 - **WHEN** the pin is on, the palette is open, the user switches to another app, and then clicks a cell
@@ -258,11 +258,11 @@ The palette SHALL show a small pin control. The pin SHALL start off. A click on 
 - **THEN** the pin changes state and no symbol is inserted
 
 ### Requirement: Pinned palette stays open after insertion
-When the pin is off, inserting a symbol from the palette SHALL close the palette. When the pin is on, inserting a symbol from the palette SHALL leave the palette open so another symbol can be inserted. This SHALL apply to insertion from a cell click and from the matching key.
+When the pin is off, inserting a symbol from the palette SHALL show the press, then close the palette. When the pin is on, inserting a symbol from the palette SHALL leave the palette open so another symbol can be inserted. This SHALL apply to insertion from a cell click, from the matching key, and from Return.
 
 #### Scenario: Unpinned click closes the palette
 - **WHEN** the pin is off and the user clicks a filled cell
-- **THEN** that cell's symbol is inserted and the palette closes
+- **THEN** that cell shows the press, that cell's symbol is inserted, and the palette closes after the press
 
 #### Scenario: Pinned click keeps the palette open
 - **WHEN** the pin is on and the user clicks a filled cell
@@ -275,6 +275,62 @@ When the pin is off, inserting a symbol from the palette SHALL close the palette
 #### Scenario: Several pinned insertions
 - **WHEN** the pin is on and the user inserts two symbols from the palette
 - **THEN** both symbols are inserted and the palette is still open after the second insertion
+
+### Requirement: Palette insertion shows a key press
+When the palette is open, a click on a filled cell, an assigned key, or Return on the selected cell SHALL show the same short press on that cell. The cell SHALL darken and sit slightly inset, like a virtual keyboard key, then return to rest. Insertion SHALL start without waiting for the press to finish.
+
+#### Scenario: Click shows the press
+- **WHEN** the palette is open and the user clicks a filled cell
+- **THEN** that cell shows the short press
+
+#### Scenario: Assigned key shows the press
+- **WHEN** the palette is open, the active layout is French, and the user presses E
+- **THEN** the cell for E shows the short press
+
+#### Scenario: Return shows the press
+- **WHEN** the palette is open and the user presses Return on the selected cell
+- **THEN** that selected cell shows the short press
+
+#### Scenario: Held base combination still shows the press
+- **WHEN** the palette is open and Control, Option, or Command from the base combination is still held, and the user presses an assigned key
+- **THEN** that cell shows the short press and its symbol is inserted
+
+#### Scenario: Insertion does not wait for the press
+- **WHEN** the palette is open and the user activates a filled cell
+- **THEN** the symbol insertion starts while the cell is still showing the press
+
+### Requirement: Unpinned close waits for the press
+When the pin is off, inserting from the open palette SHALL keep the palette visible for the press, then close it. During that press, a second click on a filled cell, an assigned key, or Return SHALL NOT insert another symbol.
+
+#### Scenario: Unpinned palette stays for the press
+- **WHEN** the pin is off, the palette is open, and the user clicks a filled cell
+- **THEN** the cell shows the press, the symbol is inserted, and the palette stays visible until the press ends
+
+#### Scenario: Second activation during the unpinned press is ignored
+- **WHEN** the pin is off, the palette is open, the user activates a filled cell, and then activates another filled cell before the palette closes
+- **THEN** only the first symbol is inserted
+
+### Requirement: Palette press ignores non-insertion actions
+Arrow keys, Escape, the pin, an empty cell, and a direct shortcut used while the palette is closed SHALL NOT show the insertion press.
+
+#### Scenario: Arrow keys do not show the press
+- **WHEN** the palette is open and the user moves the selection with an arrow key
+- **THEN** no cell shows the insertion press
+
+#### Scenario: Empty cell does not show the press
+- **WHEN** the palette is open, the active layout is French, and the user presses L
+- **THEN** no character is inserted and no cell shows the insertion press
+
+#### Scenario: Closed-palette shortcut does not show the press
+- **WHEN** the palette is closed and the user presses the base combination plus 2
+- **THEN** ² is inserted and the palette does not appear for a press
+
+### Requirement: Palette press follows reduced motion
+When the system asks for reduced motion, the palette SHALL still show the pressed cell, without interpolating the movement.
+
+#### Scenario: Reduced motion still shows the pressed cell
+- **WHEN** reduced motion is on, the palette is open, and the user activates a filled cell
+- **THEN** that cell shows the pressed look without an interpolated movement
 
 ### Requirement: Pin state is remembered
 The system SHALL remember whether the pin is on or off for the next palette opening and after a restart.

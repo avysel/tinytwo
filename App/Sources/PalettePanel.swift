@@ -67,6 +67,7 @@ final class PalettePanel: NSPanel {
     }
 
     func reload(cells: [PaletteCell]) {
+        gridView.clearPress()
         gridView.cells = cells
         gridView.selectFirstVisibleCell()
         gridView.needsDisplay = true
@@ -80,6 +81,15 @@ final class PalettePanel: NSPanel {
 
     func selectedCell() -> PaletteCell? {
         gridView.selectedCell()
+    }
+
+    func playPress(for cell: PaletteCell, returnsToRest: Bool, completion: (() -> Void)? = nil) {
+        updateContrast()
+        gridView.playPress(cellID: cell.id, returnsToRest: returnsToRest, completion: completion)
+    }
+
+    func clearPress() {
+        gridView.clearPress()
     }
 
     func setPinned(_ pinned: Bool) {
@@ -158,6 +168,7 @@ final class PalettePanel: NSPanel {
     private func updateContrast() {
         let increase = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
         gridView.increasedContrast = increase
+        gridView.reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         pinButton.increasedContrast = increase
         titleLabel.textColor = increase ? .labelColor : .secondaryLabelColor
         footerLabel.attributedStringValue = ShortcutFamily.hint(
@@ -219,10 +230,18 @@ final class PalettePinButton: NSButton {
 final class PaletteGridView: NSView {
     var cells: [PaletteCell] = []
     var increasedContrast = false
+    var reduceMotion = false
     var onPick: ((PaletteCell) -> Void)?
+    static let pressDuration: TimeInterval = 0.1
     private let columns = 10
     private let rows = 4
     private var selectedID: Int?
+    private var pressedID: Int?
+    private var pressAmount: CGFloat = 0
+    private var pressTimer: Timer?
+    private var pressStartedAt: CFAbsoluteTime = 0
+    private var pressReturnsToRest = true
+    private var pressCompletion: (() -> Void)?
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { false }
@@ -233,8 +252,11 @@ final class PaletteGridView: NSView {
         for cell in cells {
             let rect = rectForCell(cell, size: size)
             if cell.isEmpty { continue }
-            let path = NSBezierPath(roundedRect: rect.insetBy(dx: 2, dy: 2), xRadius: 6, yRadius: 6)
-            (increasedContrast ? NSColor.windowBackgroundColor : NSColor.controlBackgroundColor).setFill()
+            let pressed = cell.id == pressedID ? pressAmount : 0
+            let inset = 2 + pressed * 1.5
+            let keyRect = rect.insetBy(dx: inset, dy: inset)
+            let path = NSBezierPath(roundedRect: keyRect, xRadius: 6, yRadius: 6)
+            fillColor(pressed: pressed).setFill()
             path.fill()
             let selected = cell.id == selectedID
             (selected ? NSColor.controlAccentColor : (increasedContrast ? NSColor.labelColor : NSColor.separatorColor)).setStroke()
@@ -252,15 +274,67 @@ final class PaletteGridView: NSView {
             ]
             let symbolSize = symbol.size(withAttributes: symbolAttrs)
             symbol.draw(
-                at: NSPoint(x: rect.midX - symbolSize.width / 2, y: rect.minY + 6),
+                at: NSPoint(x: keyRect.midX - symbolSize.width / 2, y: keyRect.minY + 6),
                 withAttributes: symbolAttrs
             )
             let keySize = cell.keyLabel.size(withAttributes: keyAttrs)
             cell.keyLabel.draw(
-                at: NSPoint(x: rect.midX - keySize.width / 2, y: rect.maxY - keySize.height - 5),
+                at: NSPoint(x: keyRect.midX - keySize.width / 2, y: keyRect.maxY - keySize.height - 5),
                 withAttributes: keyAttrs
             )
         }
+    }
+
+    func playPress(cellID: Int, returnsToRest: Bool, completion: (() -> Void)? = nil) {
+        pressTimer?.invalidate()
+        pressedID = cellID
+        pressReturnsToRest = returnsToRest
+        pressCompletion = completion
+        pressStartedAt = CFAbsoluteTimeGetCurrent()
+        pressAmount = reduceMotion ? 1 : 0
+        needsDisplay = true
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
+            self?.tickPress(timer)
+        }
+        pressTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    func clearPress() {
+        pressTimer?.invalidate()
+        pressTimer = nil
+        pressedID = nil
+        pressAmount = 0
+        pressCompletion = nil
+        needsDisplay = true
+    }
+
+    private func tickPress(_ timer: Timer) {
+        let elapsed = CFAbsoluteTimeGetCurrent() - pressStartedAt
+        if reduceMotion {
+            pressAmount = 1
+        } else {
+            pressAmount = min(1, CGFloat(elapsed / 0.04))
+        }
+        needsDisplay = true
+        guard elapsed >= Self.pressDuration else { return }
+        timer.invalidate()
+        pressTimer = nil
+        if pressReturnsToRest {
+            pressedID = nil
+            pressAmount = 0
+            needsDisplay = true
+        }
+        let done = pressCompletion
+        pressCompletion = nil
+        done?()
+    }
+
+    private func fillColor(pressed: CGFloat) -> NSColor {
+        let base = increasedContrast ? NSColor.windowBackgroundColor : NSColor.controlBackgroundColor
+        guard pressed > 0 else { return base }
+        let mix: CGFloat = increasedContrast ? 0.28 : 0.18
+        return base.blended(withFraction: mix * pressed, of: .labelColor) ?? base
     }
 
     override func accessibilityChildren() -> [Any]? {
