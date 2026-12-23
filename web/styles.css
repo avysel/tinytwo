@@ -354,9 +354,29 @@ li + li {
   margin-top: 8px;
 }
 
-.note {
+.note,
+.customize {
   margin: 16px 0 0;
   color: var(--muted);
+}
+
+.customize {
+  margin: 0;
+  max-width: 40em;
+}
+
+.settings-shot {
+  margin: 18px 0 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.settings-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 footer {
