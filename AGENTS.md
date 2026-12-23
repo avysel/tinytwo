@@ -36,6 +36,18 @@ App/build.sh
 
 The script writes `TinyTwo.app`. Local signing uses `TinyTwo Local Code Signing`.
 
+## Branches
+
+Branch names follow the conventional commit type:
+
+```text
+type/short-description
+```
+
+Allowed types: `feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `perf`, `test`, `build`, `style`.
+
+Examples: `feat/direct-superscript-digits`, `fix/palette-pin`, `docs/readme-shortcuts`.
+
 ## Commits
 
 Every commit message must be conventional:
