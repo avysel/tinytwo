@@ -66,6 +66,22 @@ A breaking change uses `!` or a `BREAKING CHANGE:` footer:
 feat!: remove the menu bar icon
 ```
 
+Every commit that lands on `main` must be conventional, including a squash merge. Versioning reads those types.
+
+## Pull requests and merge
+
+The pull request title is the branch name.
+
+```text
+feat/direct-superscript-digits
+```
+
+Merge with squash. GitHub proposes the pull request title as the squash commit title. Replace it with a conventional message before merging.
+
+```text
+feat: insert every superscript digit with one shortcut
+```
+
 ## Versioning
 
 Releases are manual. The GitHub Action runs only from `workflow_dispatch`. It reads conventional commits since the last `vX.Y.Z` tag:
