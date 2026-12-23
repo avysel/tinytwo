@@ -74,6 +74,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 10px 24px;
   background: var(--bar);
@@ -90,6 +91,8 @@ button:focus-visible {
 .menubar nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 16px;
 }
 
@@ -204,11 +207,11 @@ section {
 
 h2 {
   margin: 0 0 14px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-family: "New York", "Iowan Old Style", ui-serif, Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--accent);
 }
 
 .demo {
@@ -368,6 +371,10 @@ li + li {
 .customize {
   margin: 16px 0 0;
   color: var(--muted);
+}
+
+.procedure {
+  margin: 22px 0 10px;
 }
 
 .customize {

@@ -17,6 +17,7 @@
         <a href="#demo">Demo</a>
         <a href="#settings">Settings</a>
         <a href="#install">Install</a>
+        <a href="#troubleshooting">Troubleshooting</a>
         <a href="https://github.com/avysel/tinytwo">GitHub</a>
         <span class="status-key" aria-hidden="true">2</span>
       </nav>
@@ -95,14 +96,39 @@
         <ol>
           <li>Download the zip from the <a href="https://github.com/avysel/tinytwo/releases/latest">latest GitHub Release</a>.</li>
           <li>Put <strong>TinyTwo.app</strong> in Applications.</li>
-          <li>Open the app. If macOS blocks the launch, right-click the app and choose Open.</li>
+          <li>Open the app. If macOS blocks the launch, follow <a href="#troubleshooting">Troubleshooting</a>.</li>
           <li>Allow Accessibility, then look for the small ² in the menu bar.</li>
         </ol>
-        <p class="note">This build is signed with a local certificate and is not notarized. macOS may ask you to confirm the first launch. On recent versions, you may also need System Settings → Privacy &amp; Security → Open Anyway.</p>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <p class="note">This build is signed with a local certificate and is not notarized. macOS can block the first launch for that reason.</p>
+
+        <p class="procedure"><strong>If macOS blocks TinyTwo</strong></p>
+        <ol>
+          <li>Try to open <strong>TinyTwo.app</strong>.</li>
+          <li>When macOS shows the alert, close it.</li>
+          <li>Open System Settings, then Privacy &amp; Security.</li>
+          <li>Scroll to Security and click Open Anyway. This button appears after a blocked launch and stays available for about an hour.</li>
+          <li>Confirm with your login password, then open TinyTwo again.</li>
+        </ol>
+        <p class="note">If Open Anyway is missing, try opening TinyTwo again, then return to Privacy &amp; Security.</p>
+
+        <p class="procedure"><strong>If the palette opens but nothing is inserted</strong></p>
+        <ol>
+          <li>Open System Settings, then Privacy &amp; Security.</li>
+          <li>On macOS 13 to 26, open Accessibility. On macOS 27, open Device Control and Data Access.</li>
+          <li>Turn on TinyTwo. If it is not in the list, add <strong>/Applications/TinyTwo.app</strong>.</li>
+          <li>Quit TinyTwo and open it again.</li>
+        </ol>
+        <p class="note">Without this permission the palette can open, but no character is inserted.</p>
+
+        <p class="procedure"><strong>If macOS says TinyTwo is damaged</strong></p>
+        <p class="note">Delete that copy and download the zip again from the <a href="https://github.com/avysel/tinytwo/releases/latest">latest GitHub Release</a>.</p>
       </section>
 
       <footer>
-        <span>TinyTwo 1.1.0</span>
         <span><a href="https://github.com/avysel/tinytwo">Source on GitHub</a></span>
       </footer>
     </main>
