@@ -13,13 +13,13 @@ Some keyboard layouts have no `²` key, and other symbols such as `³`, `×`, `�
 Download `TinyTwo-X.Y.Z.zip` from the [GitHub Releases](https://github.com/avysel/tinytwo/releases). Unpack it and copy `TinyTwo.app`.
 
 1. Put `TinyTwo.app` in `/Applications`.
-2. Open it. If macOS blocks the launch, right-click the app and choose **Open**. On recent versions of macOS, you may also need **System Settings → Privacy & Security → Open Anyway**.
+2. Open it. If macOS blocks the launch, close the alert, then open **System Settings → Privacy & Security**, scroll to Security, and click **Open Anyway**. Confirm with your login password, then open TinyTwo again. **Open Anyway** appears after a blocked launch and stays available for about an hour. If it is missing, try opening TinyTwo again.
 3. A first-launch window asks for the permission described below.
 4. TinyTwo has no Dock icon. Look for the small `²` key in the menu bar.
 
 Requirements: macOS 13 or later, Apple Silicon.
 
-This build is signed with a local certificate and is not notarized. macOS may ask you to confirm the first launch.
+This build is signed with a local certificate and is not notarized. macOS can block the first launch for that reason. If macOS says TinyTwo is damaged, delete that copy and download the zip again from the latest GitHub Release.
 
 ## Use
 
