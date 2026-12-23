@@ -59,6 +59,24 @@ App/test.sh
 
 This compiles and runs the keyboard placement checks. It does not launch the menu bar app.
 
+## Branches, pull requests, and merge
+
+Branch names follow the conventional commit type:
+
+```text
+type/short-description
+```
+
+The pull request title is the branch name. Open the pull request against `main`.
+
+Merge with squash. Every commit that lands on `main` must be conventional, including the squash commit, because the release reads those types to choose the next version.
+
+GitHub proposes the pull request title as the squash commit title. Replace it with a conventional message before merging.
+
+```text
+feat: insert every superscript digit with one shortcut
+```
+
 ## Release
 
 A release starts only when `.github/workflows/release.yml` is run by hand from the GitHub Actions tab. The workflow builds `TinyTwo.app`, signs it with the repository secrets `MACOS_CERTIFICATE_P12` and `MACOS_CERTIFICATE_PASSWORD`, and publishes `TinyTwo-X.Y.Z.zip` on the GitHub Release `vX.Y.Z` when the conventional commits require a new version.

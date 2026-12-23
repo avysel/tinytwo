@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         setupPalette()
+        SettingsStore.shared.prepareDirectShortcuts()
         SettingsStore.shared.migratePaletteShortcutIfNeeded()
         registerHotkeys()
         observeLayoutChanges()
@@ -95,11 +96,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func registerHotkeys() {
-        KeyboardShortcuts.onKeyUp(for: .insertSquared) { [weak self] in
-            self?.handleDirectInsert("²", label: "⌃⌥2")
-        }
-        KeyboardShortcuts.onKeyUp(for: .insertCubed) { [weak self] in
-            self?.handleDirectInsert("³", label: "⌃⌥3")
+        for item in KeyboardShortcuts.Name.superscriptShortcuts {
+            KeyboardShortcuts.onKeyUp(for: item.name) { [weak self] in
+                self?.handleDirectInsert(item.symbol, label: item.symbol)
+            }
         }
         KeyboardShortcuts.onKeyUp(for: .openPalette) { [weak self] in
             self?.handlePaletteShortcut()

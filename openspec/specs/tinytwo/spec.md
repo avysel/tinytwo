@@ -7,7 +7,7 @@ TinyTwo is a macOS menu bar app that inserts ² and other hard-to-reach symbols 
 ## Requirements
 
 ### Requirement: Direct superscript shortcuts
-The system SHALL insert ² when the user presses the direct ² shortcut, and SHALL insert ³ when the user presses the direct ³ shortcut. The default shortcuts SHALL be ⌃⌥2 and ⌃⌥3.
+The system SHALL insert ¹ when the user presses the direct ¹ shortcut, ² for the direct ² shortcut, ³ for the direct ³ shortcut, ⁴ for the direct ⁴ shortcut, ⁵ for the direct ⁵ shortcut, ⁶ for the direct ⁶ shortcut, ⁷ for the direct ⁷ shortcut, ⁸ for the direct ⁸ shortcut, ⁹ for the direct ⁹ shortcut, and ⁰ for the direct ⁰ shortcut. The default shortcuts SHALL be ⌃⌥1, ⌃⌥2, ⌃⌥3, ⌃⌥4, ⌃⌥5, ⌃⌥6, ⌃⌥7, ⌃⌥8, ⌃⌥9, and ⌃⌥0.
 
 #### Scenario: Insert ² with the default shortcut
 - **WHEN** a text field is focused and the user presses ⌃⌥2
@@ -16,6 +16,18 @@ The system SHALL insert ² when the user presses the direct ² shortcut, and SHA
 #### Scenario: Insert ³ with the default shortcut
 - **WHEN** a text field is focused and the user presses ⌃⌥3
 - **THEN** ³ is inserted at the caret
+
+#### Scenario: Insert ¹ with the default shortcut
+- **WHEN** a text field is focused and the user presses ⌃⌥1
+- **THEN** ¹ is inserted at the caret
+
+#### Scenario: Insert ⁴ with the default shortcut
+- **WHEN** a text field is focused and the user presses ⌃⌥4
+- **THEN** ⁴ is inserted at the caret
+
+#### Scenario: Insert ⁰ with the default shortcut
+- **WHEN** a text field is focused and the user presses ⌃⌥0
+- **THEN** ⁰ is inserted at the caret
 
 ### Requirement: Insertion does not use the clipboard
 The system SHALL insert symbols without reading or changing the clipboard contents.
@@ -308,18 +320,51 @@ The user SHALL be able to turn launch at login on or off from the right-click me
 - **THEN** TinyTwo is no longer registered to start at login
 
 ### Requirement: Default shortcuts work after install
-After installation, the system SHALL open the palette with ⌃⌥S, insert ² with ⌃⌥2, and insert ³ with ⌃⌥3. Other grid symbols SHALL have no default direct shortcut.
+After installation, the system SHALL open the palette with ⌃⌥S and insert ¹ through ⁰ with ⌃⌥1 through ⌃⌥0. Other grid symbols that are not those superscripts SHALL have no default direct shortcut.
 
 #### Scenario: Fresh install shortcuts
 - **WHEN** TinyTwo has just been installed and Accessibility is granted
-- **THEN** ⌃⌥S, ⌃⌥2, and ⌃⌥3 perform their default actions
+- **THEN** ⌃⌥S opens the palette and ⌃⌥1 through ⌃⌥0 insert ¹ through ⁰
 
 ### Requirement: Shortcuts are editable and persist
-The user SHALL be able to replace any shortcut, including the palette shortcut. A new shortcut SHALL replace the old one, work without relaunching, and remain after a restart.
+The user SHALL be able to replace the palette shortcut and the ² shortcut. A new shortcut SHALL replace the old one, work without relaunching, and remain after a restart. The other digit shortcuts SHALL keep the ⌃⌥ plus digit rule and SHALL NOT appear as a list of separate Settings recorders.
 
 #### Scenario: Replace the palette shortcut
 - **WHEN** the user records a new palette shortcut in Settings
 - **THEN** the new shortcut opens the palette immediately and still works after a restart
+
+#### Scenario: Replace the ² shortcut
+- **WHEN** the user records a new ² shortcut in Settings
+- **THEN** the new shortcut inserts ² immediately and still works after a restart
+
+### Requirement: Direct superscripts ignore palette edits
+Each direct digit shortcut SHALL insert that digit's superscript character. Editing the matching palette cell SHALL NOT change the character inserted by that direct shortcut.
+
+#### Scenario: Edited digit cell does not change the direct shortcut
+- **WHEN** the palette cell for key 4 is changed to another symbol and the user presses ⌃⌥4
+- **THEN** ⁴ is inserted at the caret
+
+### Requirement: Saved superscript shortcuts survive the digit shortcut update
+The system SHALL keep a ² or ³ shortcut the user already saved. After the update, a digit that had no direct shortcut SHALL use its new default.
+
+#### Scenario: Saved ² shortcut stays
+- **WHEN** the user has already saved a custom ² shortcut and TinyTwo is updated
+- **THEN** the saved shortcut still inserts ²
+
+#### Scenario: New digit shortcut uses the default after update
+- **WHEN** TinyTwo is updated and the user has never saved a ⁴ shortcut
+- **THEN** ⌃⌥4 inserts ⁴
+
+### Requirement: Settings highlight the ² shortcut
+Settings SHALL provide a shortcut recorder for the palette and for ². Settings SHALL explain that ⌃⌥ + key inserts the matching character, with ⌃⌥ + key in bold. Settings SHALL NOT list a recorder for each digit from ¹ to ⁰.
+
+#### Scenario: Settings shows the featured ² shortcut
+- **WHEN** the user opens Settings
+- **THEN** a shortcut recorder is shown for the palette and for ², and Settings explains that ⌃⌥ + key inserts the matching character
+
+#### Scenario: Settings does not list every digit shortcut
+- **WHEN** the user opens Settings
+- **THEN** Settings does not show a separate recorder for ¹, ³, ⁴, ⁵, ⁶, ⁷, ⁸, ⁹, or ⁰
 
 ### Requirement: Unsafe shortcuts are rejected
 The system SHALL reject a shortcut that is a single key or Shift plus a key, because that would block normal typing.

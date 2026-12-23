@@ -36,6 +36,18 @@ App/build.sh
 
 The script writes `TinyTwo.app`. Local signing uses `TinyTwo Local Code Signing`.
 
+## Branches
+
+Branch names follow the conventional commit type:
+
+```text
+type/short-description
+```
+
+Allowed types: `feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `perf`, `test`, `build`, `style`.
+
+Examples: `feat/direct-superscript-digits`, `fix/palette-pin`, `docs/readme-shortcuts`.
+
 ## Commits
 
 Every commit message must be conventional:
@@ -52,6 +64,22 @@ A breaking change uses `!` or a `BREAKING CHANGE:` footer:
 
 ```text
 feat!: remove the menu bar icon
+```
+
+Every commit that lands on `main` must be conventional, including a squash merge. Versioning reads those types.
+
+## Pull requests and merge
+
+The pull request title is the branch name.
+
+```text
+feat/direct-superscript-digits
+```
+
+Merge with squash. GitHub proposes the pull request title as the squash commit title. Replace it with a conventional message before merging.
+
+```text
+feat: insert every superscript digit with one shortcut
 ```
 
 ## Versioning
