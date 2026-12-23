@@ -4,7 +4,7 @@
   <img src="docs/logo.png" alt="TinyTwo logo" width="160">
 </p>
 
-TinyTwo is a menu bar app for Mac. It inserts `¹` through `⁰` with one shortcut each, and other missing symbols from a small palette. The palette follows the active keyboard layout. The interface is in English.
+TinyTwo is a menu bar app for Mac. It inserts `¹` through `⁰` and other missing symbols from a small palette. The palette follows the active keyboard layout. The interface is in English.
 
 Some keyboard layouts have no `²` key, and other symbols such as `³`, `×`, `½`, or `→` are missing or slow to type. The character viewer works, but it interrupts writing. TinyTwo inserts those symbols and leaves the active layout unchanged.
 
@@ -25,35 +25,36 @@ This build is signed with a local certificate and is not notarized. macOS may as
 
 | Action | Default shortcut |
 | --- | --- |
-| Insert `¹` | `⌃⌥1` |
-| Insert `²` | `⌃⌥2` |
-| Insert `³` | `⌃⌥3` |
-| Insert `⁴` | `⌃⌥4` |
-| Insert `⁵` | `⌃⌥5` |
-| Insert `⁶` | `⌃⌥6` |
-| Insert `⁷` | `⌃⌥7` |
-| Insert `⁸` | `⌃⌥8` |
-| Insert `⁹` | `⌃⌥9` |
-| Insert `⁰` | `⌃⌥0` |
-| Open the palette | `⌃⌥S` |
+| Insert `¹` | `⌃⌥⌘1` |
+| Insert `²` | `⌃⌥⌘2` |
+| Insert `³` | `⌃⌥⌘3` |
+| Insert `⁴` | `⌃⌥⌘4` |
+| Insert `⁵` | `⌃⌥⌘5` |
+| Insert `⁶` | `⌃⌥⌘6` |
+| Insert `⁷` | `⌃⌥⌘7` |
+| Insert `⁸` | `⌃⌥⌘8` |
+| Insert `⁹` | `⌃⌥⌘9` |
+| Insert `⁰` | `⌃⌥⌘0` |
+| Insert another filled cell | `⌃⌥⌘` plus the key shown on that cell |
+| Open the palette | Press and release `⌃⌥⌘` |
 
-The palette is a 4×10 grid with 36 symbols. Each filled cell shows a symbol and the key that inserts it. Default symbols of the same kind sit together: superscripts, comparisons, operators, fractions, and marks. Press that key, click the cell, or move with the arrow keys and press Return. `Esc` or a click outside the palette closes it and inserts nothing. The digit row is always labelled 1 to 0. Other labels follow the active layout. If you edit a cell, that edit stays with the layout where you made it.
+The palette is a 4×10 grid with 36 symbols. Each filled cell shows a symbol and the key that inserts it. Default symbols of the same kind sit together: superscripts, comparisons, operators, fractions, and marks. Press that key, click the cell, or move with the arrow keys and press Return. `Esc` or a click outside the palette closes it and inserts nothing. The digit row is always labelled 1 to 0. Other labels follow the active layout. If you edit a cell, that edit stays with the layout where you made it. `⌃⌥⌘` plus the key inserts the symbol currently on that cell. An empty cell has no direct shortcut.
 
 <p align="center">
   <img src="docs/palette.png" alt="TinyTwo palette" width="640">
 </p>
 
-The palette title is Tiny Two. A small pin sits on the same row. With the pin off, inserting a symbol closes the palette. With the pin on, the palette stays open so you can insert another symbol. A click outside the palette still closes it.
+The palette title is Tiny Two. A small pin sits on the same row. A label under the grid says that `⌃⌥⌘ + key` inserts the matching character. With the pin off, inserting a symbol closes the palette. With the pin on, the palette stays open so you can insert another symbol. A click outside the palette still closes it.
 
 Left-click the menu bar icon to open the same palette. Right-click it for Settings, Launch at login, About TinyTwo, and Quit.
 
-In Settings you can change shortcuts, edit or move palette cells, hide the menu bar icon, and restore the defaults. If the icon is hidden, open TinyTwo again to get Settings back.
+In Settings you can assign a shortcut to a chosen palette cell, edit or move palette cells, hide the menu bar icon, and restore the defaults. Settings shows `⌃⌥⌘` as the way to open the palette. If the icon is hidden, open TinyTwo again to get Settings back.
 
 ## How it works
 
 TinyTwo stays in the menu bar and listens for its shortcuts. When you trigger one, it inserts the Unicode character into the app you are already using. It keeps the current keyboard layout, and it leaves the clipboard alone.
 
-`⌃⌥1` through `⌃⌥0` insert `¹` through `⁰` at the caret. `⌃⌥S` opens the palette near the caret. If the caret position is unknown, the palette opens near the mouse. The app you were using stays in front, so you can keep typing after the insertion.
+`⌃⌥⌘1` through `⌃⌥⌘0` insert `¹` through `⁰` at the caret. `⌃⌥⌘` plus another filled cell key inserts that cell's current symbol. Pressing and releasing `⌃⌥⌘` opens the palette near the caret. If the caret position is unknown, the palette opens near the mouse. The app you were using stays in front, so you can keep typing after the insertion.
 
 ## Permission
 

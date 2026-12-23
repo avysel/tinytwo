@@ -21,6 +21,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var escapeHandlerRef: EventHandlerRef?
     private var paletteOpenedAt: CFAbsoluteTime = 0
     private var lastOpenDurationMs: Double = 0
+    private var chordArmed = false
+    private var chordConsumed = false
+    private var familySessionActive = false
     private static let escapeHotKeySignature: OSType = 0x54545732 // TTW2
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -30,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SettingsStore.shared.prepareDirectShortcuts()
         SettingsStore.shared.migratePaletteShortcutIfNeeded()
         registerHotkeys()
+        startEventTap()
         observeLayoutChanges()
         applyIconVisibility()
 
@@ -44,6 +48,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showSettings()
         return false
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        startEventTap()
     }
 
     private func setupStatusItem() {
@@ -99,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func registerHotkeys() {
         for item in KeyboardShortcuts.Name.superscriptShortcuts {
             KeyboardShortcuts.onKeyUp(for: item.name) { [weak self] in
+                guard KeyboardShortcuts.getShortcut(for: item.name) != nil else { return }
                 self?.handleDirectInsert(item.symbol, label: item.symbol)
             }
         }
@@ -107,15 +116,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         for id in 0..<GridModel.cellCount {
             KeyboardShortcuts.onKeyUp(for: .cellShortcut(id)) { [weak self] in
+                guard let self, !self.palette.isVisible else { return }
                 guard let cell = SettingsStore.shared.cells.first(where: { $0.id == id }),
                       let symbol = cell.symbol, !symbol.isEmpty
                 else { return }
-                self?.handleDirectInsert(symbol, label: cell.keyLabel)
+                self.handleDirectInsert(symbol, label: cell.keyLabel)
             }
         }
     }
 
     private func handleDirectInsert(_ symbol: String, label: String) {
+        if palette.isVisible { return }
         if ShortcutTester.shared.isArmed {
             ShortcutTester.shared.note(label)
             return
@@ -202,7 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         lastOpenDurationMs = (CFAbsoluteTimeGetCurrent() - paletteOpenedAt) * 1000
         UserDefaults.standard.set(lastOpenDurationMs, forKey: "tinytwo.lastOpenDurationMs")
         UserDefaults.standard.set(InsertionService.isTrusted, forKey: "tinytwo.accessibilityTrusted")
-        startPaletteTap()
+        startEventTap()
         startOutsideClickMonitors()
         startEscapeCancel()
     }
@@ -241,7 +252,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func closePalette() {
         stopEscapeCancel()
         stopOutsideClickMonitors()
-        stopPaletteTap()
         palette.orderOut(nil)
     }
 
@@ -365,14 +375,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         closePalette()
     }
 
-    private func startPaletteTap() {
-        stopPaletteTap()
+    private func startEventTap() {
+        if eventTap != nil { return }
         let mask = (1 << CGEventType.keyDown.rawValue)
             | (1 << CGEventType.flagsChanged.rawValue)
         let callback: CGEventTapCallBack = { _, type, event, refcon in
             guard let refcon else { return Unmanaged.passUnretained(event) }
             let delegate = Unmanaged<AppDelegate>.fromOpaque(refcon).takeUnretainedValue()
-            return delegate.handlePaletteEvent(type: type, event: event)
+            return delegate.handleSessionEvent(type: type, event: event)
         }
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         eventTap = CGEvent.tapCreate(
@@ -391,22 +401,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CGEvent.tapEnable(tap: eventTap, enable: true)
     }
 
-    private func stopPaletteTap() {
-        if let eventTap {
-            CGEvent.tapEnable(tap: eventTap, enable: false)
-        }
-        if let runLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
-        }
-        eventTap = nil
-        runLoopSource = nil
-    }
-
-    private func handlePaletteEvent(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+    private func handleSessionEvent(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let eventTap {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
             }
+            return Unmanaged.passUnretained(event)
+        }
+        if type == .flagsChanged {
+            handleChordFlags(event.flags)
             return Unmanaged.passUnretained(event)
         }
         guard type == .keyDown else {
@@ -415,7 +418,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if event.getIntegerValueField(.eventSourceUserData) == InsertionService.syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
-        if event.flags.contains(.maskCommand) {
+        if chordArmed, ShortcutFamily.matches(event.flags) {
+            chordConsumed = true
+        }
+        guard palette.isVisible else {
+            return Unmanaged.passUnretained(event)
+        }
+        return handlePaletteEvent(event: event)
+    }
+
+    private func handleChordFlags(_ flags: CGEventFlags) {
+        if ShortcutFamily.matches(flags) {
+            if !chordArmed {
+                chordArmed = true
+                chordConsumed = false
+            }
+            familySessionActive = true
+            return
+        }
+        if familySessionActive, !ShortcutFamily.containsFamilyModifier(flags) {
+            familySessionActive = false
+        }
+        guard chordArmed else { return }
+        chordArmed = false
+        let consumed = chordConsumed
+        chordConsumed = false
+        guard !consumed else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.handlePaletteShortcut()
+        }
+    }
+
+    private func handlePaletteEvent(event: CGEvent) -> Unmanaged<CGEvent>? {
+        if ShortcutFamily.containsCommandOutsideFamily(event.flags), !familySessionActive {
             return Unmanaged.passUnretained(event)
         }
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
@@ -450,7 +485,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsController == nil {
             let controller = SettingsWindowController()
             controller.onIconVisibilityChange = { [weak self] _ in self?.applyIconVisibility() }
-            controller.onCellsChange = { [weak self] cells in self?.palette.reload(cells: cells) }
+            controller.onCellsChange = { [weak self] cells in
+                SettingsStore.shared.refreshCellShortcuts()
+                self?.palette.reload(cells: cells)
+            }
             settingsController = controller
         }
         settingsController?.reload()
@@ -503,6 +541,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func layoutChanged() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
+            SettingsStore.shared.refreshCellShortcuts()
             let cells = SettingsStore.shared.cells
             if self.palette.isVisible {
                 self.palette.reload(cells: cells)

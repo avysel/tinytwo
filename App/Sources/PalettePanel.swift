@@ -8,12 +8,15 @@ final class PalettePanel: NSPanel {
     private let gridView = PaletteGridView()
     private let pinButton = PalettePinButton()
     private let titleLabel = NSTextField(labelWithString: "Tiny Two")
+    private let footerLabel = NSTextField(labelWithAttributedString: ShortcutFamily.hint(fontSize: 11, color: .secondaryLabelColor))
     private let pinRowHeight: CGFloat = 24
+    private let footerHeight: CGFloat = 20
+    private let gridHeight: CGFloat = 180
     private(set) var isPinned = false
 
     init() {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 212),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 232),
             styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false
@@ -48,9 +51,18 @@ final class PalettePanel: NSPanel {
         pinButton.action = #selector(togglePin)
         container.addSubview(pinButton)
 
-        gridView.autoresizingMask = [.width, .height]
+        gridView.autoresizingMask = [.width]
         gridView.onPick = { [weak self] cell in self?.onPick?(cell) }
         container.addSubview(gridView)
+
+        footerLabel.alignment = .center
+        footerLabel.isEditable = false
+        footerLabel.isSelectable = false
+        footerLabel.refusesFirstResponder = true
+        footerLabel.setAccessibilityRole(.staticText)
+        footerLabel.setAccessibilityLabel(ShortcutFamily.hint.string)
+        container.addSubview(footerLabel)
+
         layoutPalette()
         applyPinnedAppearance()
     }
@@ -98,11 +110,17 @@ final class PalettePanel: NSPanel {
             width: bounds.width - 48,
             height: 16
         )
+        footerLabel.frame = NSRect(
+            x: 8,
+            y: 6,
+            width: bounds.width - 16,
+            height: 16
+        )
         gridView.frame = NSRect(
             x: 8,
-            y: 8,
+            y: footerHeight + 6,
             width: bounds.width - 16,
-            height: bounds.height - pinRowHeight - 8
+            height: gridHeight
         )
     }
 
@@ -143,6 +161,10 @@ final class PalettePanel: NSPanel {
         gridView.increasedContrast = increase
         pinButton.increasedContrast = increase
         titleLabel.textColor = increase ? .labelColor : .secondaryLabelColor
+        footerLabel.attributedStringValue = ShortcutFamily.hint(
+            fontSize: 11,
+            color: increase ? .labelColor : .secondaryLabelColor
+        )
         appearance = NSApp.effectiveAppearance
         applyPinnedAppearance()
     }

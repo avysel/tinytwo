@@ -8,17 +8,17 @@ struct SuperscriptShortcut {
 }
 
 extension KeyboardShortcuts.Name {
-    static let openPalette = Self("openPalette", default: .init(.s, modifiers: [.control, .option]))
-    static let insertSuperscript1 = Self("insertSuperscript1", default: .init(.one, modifiers: [.control, .option]))
-    static let insertSquared = Self("insertSquared", default: .init(.two, modifiers: [.control, .option]))
-    static let insertCubed = Self("insertCubed", default: .init(.three, modifiers: [.control, .option]))
-    static let insertSuperscript4 = Self("insertSuperscript4", default: .init(.four, modifiers: [.control, .option]))
-    static let insertSuperscript5 = Self("insertSuperscript5", default: .init(.five, modifiers: [.control, .option]))
-    static let insertSuperscript6 = Self("insertSuperscript6", default: .init(.six, modifiers: [.control, .option]))
-    static let insertSuperscript7 = Self("insertSuperscript7", default: .init(.seven, modifiers: [.control, .option]))
-    static let insertSuperscript8 = Self("insertSuperscript8", default: .init(.eight, modifiers: [.control, .option]))
-    static let insertSuperscript9 = Self("insertSuperscript9", default: .init(.nine, modifiers: [.control, .option]))
-    static let insertSuperscript0 = Self("insertSuperscript0", default: .init(.zero, modifiers: [.control, .option]))
+    static let openPalette = Self("openPalette")
+    static let insertSuperscript1 = Self("insertSuperscript1")
+    static let insertSquared = Self("insertSquared")
+    static let insertCubed = Self("insertCubed")
+    static let insertSuperscript4 = Self("insertSuperscript4")
+    static let insertSuperscript5 = Self("insertSuperscript5")
+    static let insertSuperscript6 = Self("insertSuperscript6")
+    static let insertSuperscript7 = Self("insertSuperscript7")
+    static let insertSuperscript8 = Self("insertSuperscript8")
+    static let insertSuperscript9 = Self("insertSuperscript9")
+    static let insertSuperscript0 = Self("insertSuperscript0")
 
     static let superscriptShortcuts: [SuperscriptShortcut] = [
         SuperscriptShortcut(name: .insertSuperscript1, symbol: "¹", digit: "1"),
@@ -88,63 +88,86 @@ final class SettingsStore {
 
     func prepareDirectShortcuts() {
         _ = KeyboardShortcuts.Name.openPalette
-        _ = KeyboardShortcuts.Name.insertSquared
-        _ = KeyboardShortcuts.Name.insertCubed
-
-        let pendingRaw = Self.newSuperscriptRawNames.filter {
-            defaults.object(forKey: "KeyboardShortcuts_\($0)") == nil
-        }
         _ = KeyboardShortcuts.Name.superscriptShortcuts
-
-        for item in KeyboardShortcuts.Name.superscriptShortcuts where pendingRaw.contains(item.name.rawValue) {
-            guard let shortcut = KeyboardShortcuts.getShortcut(for: item.name) else { continue }
-            if shortcutIsUsed(shortcut, excluding: item.name) {
-                KeyboardShortcuts.setShortcut(nil, for: item.name)
-            }
-        }
+        migrateFamilyShortcuts()
+        refreshCellShortcuts()
     }
 
     func migratePaletteShortcutIfNeeded() {
-        guard let saved = KeyboardShortcuts.getShortcut(for: .openPalette),
-              saved.carbonKeyCode == 10,
-              saved.modifiers.contains(.control),
-              saved.modifiers.contains(.option),
-              saved.modifiers.subtracting([.control, .option, .capsLock, .numericPad, .function]).isEmpty
-        else { return }
-        KeyboardShortcuts.reset(.openPalette)
+        migrateFamilyShortcuts()
+    }
+
+    func migrateFamilyShortcuts() {
+        migratePaletteShortcut()
+        migrateSuperscriptShortcuts()
+        migrateCellShortcuts()
+    }
+
+    func refreshCellShortcuts() {
+        for cell in cells {
+            let name = KeyboardShortcuts.Name.cellShortcut(cell.id)
+            guard !cell.isEmpty else {
+                KeyboardShortcuts.setShortcut(nil, for: name)
+                continue
+            }
+            if let saved = KeyboardShortcuts.getShortcut(for: name),
+               isCustomCellShortcut(saved, keyCode: Int(cell.keyCode)) {
+                continue
+            }
+            KeyboardShortcuts.setShortcut(ShortcutFamily.shortcut(keyCode: cell.keyCode), for: name)
+        }
     }
 
     func restoreDefaults() {
         defaults.removeObject(forKey: legacyCellsKey)
         defaults.removeObject(forKey: cellsByLayoutKey)
         extraShortcuts = [:]
-        KeyboardShortcuts.reset([.openPalette] + KeyboardShortcuts.Name.superscriptShortcutNames)
+        KeyboardShortcuts.setShortcut(nil, for: .openPalette)
+        for name in KeyboardShortcuts.Name.superscriptShortcutNames {
+            KeyboardShortcuts.setShortcut(nil, for: name)
+        }
         for id in 0..<GridModel.cellCount {
             KeyboardShortcuts.setShortcut(nil, for: .cellShortcut(id))
         }
+        refreshCellShortcuts()
     }
 
-    private static let newSuperscriptRawNames = [
-        "insertSuperscript1",
-        "insertSuperscript4",
-        "insertSuperscript5",
-        "insertSuperscript6",
-        "insertSuperscript7",
-        "insertSuperscript8",
-        "insertSuperscript9",
-        "insertSuperscript0"
-    ]
-
-    private func shortcutIsUsed(
-        _ shortcut: KeyboardShortcuts.Shortcut,
-        excluding name: KeyboardShortcuts.Name
-    ) -> Bool {
-        var names: [KeyboardShortcuts.Name] = [.openPalette]
-        names.append(contentsOf: KeyboardShortcuts.Name.superscriptShortcutNames)
-        names.append(contentsOf: (0..<GridModel.cellCount).map { .cellShortcut($0) })
-        return names.contains { other in
-            other != name && KeyboardShortcuts.getShortcut(for: other) == shortcut
+    private func migratePaletteShortcut() {
+        guard let saved = KeyboardShortcuts.getShortcut(for: .openPalette) else { return }
+        let previousS = ShortcutFamily.isPreviousDefault(
+            saved,
+            keyCode: KeyboardShortcuts.Key.s.rawValue
+        )
+        let previousISO = saved.carbonKeyCode == 10 && ShortcutFamily.isControlOptionOnly(saved.modifiers)
+        if previousS || previousISO {
+            KeyboardShortcuts.setShortcut(nil, for: .openPalette)
         }
+    }
+
+    private func migrateSuperscriptShortcuts() {
+        for (index, item) in KeyboardShortcuts.Name.superscriptShortcuts.enumerated() {
+            let keyCode = Int(GridPlacement.keyCodes[index])
+            guard let saved = KeyboardShortcuts.getShortcut(for: item.name) else { continue }
+            if ShortcutFamily.isPreviousDefault(saved, keyCode: keyCode)
+                || ShortcutFamily.isFamilyDefault(saved, keyCode: keyCode) {
+                KeyboardShortcuts.setShortcut(nil, for: item.name)
+            }
+        }
+    }
+
+    private func migrateCellShortcuts() {
+        for cell in cells {
+            let name = KeyboardShortcuts.Name.cellShortcut(cell.id)
+            guard let saved = KeyboardShortcuts.getShortcut(for: name),
+                  ShortcutFamily.isPreviousDefault(saved, keyCode: Int(cell.keyCode))
+            else { continue }
+            KeyboardShortcuts.setShortcut(ShortcutFamily.shortcut(keyCode: cell.keyCode), for: name)
+        }
+    }
+
+    private func isCustomCellShortcut(_ shortcut: KeyboardShortcuts.Shortcut, keyCode: Int) -> Bool {
+        !ShortcutFamily.isPreviousDefault(shortcut, keyCode: keyCode)
+            && !ShortcutFamily.isFamilyDefault(shortcut, keyCode: keyCode)
     }
 
     private func migrateLegacyDefaultGridIfNeeded() {

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TinyTwo — The missing ² key on Mac</title>
-    <meta name="description" content="TinyTwo is a menu bar app for Mac. One shortcut inserts each superscript digit from ¹ to ⁰. A small palette holds the other hard-to-reach symbols.">
+    <meta name="description" content="TinyTwo is a menu bar app for Mac. ⌃⌥⌘ + 2 inserts ². Many other characters are available. A small palette holds the other hard-to-reach symbols.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
   </head>
@@ -27,7 +27,7 @@
         <div class="keycap" aria-hidden="true"><span>2</span></div>
         <div>
           <h1>The missing ² key, on Mac.</h1>
-          <p class="lede">One shortcut inserts each superscript digit from ¹ to ⁰. A small palette holds the other hard-to-reach symbols. The active keyboard layout stays unchanged.</p>
+          <p class="lede"><b>⌃⌥⌘ + 2</b> inserts <b>²</b>.<br>Many other characters are available.<br>The active keyboard layout stays unchanged.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/avysel/tinytwo/releases/latest">Download for Mac</a>
             <button class="btn btn-ghost" type="button" id="try-two">Try ²</button>
@@ -40,12 +40,12 @@
         <h2>Three gestures</h2>
         <div class="gestures">
           <div class="gesture">
-            <kbd>⌃⌥2</kbd>
-            <p>Inserts ² at the caret. ⌃⌥ + key inserts the matching character.</p>
+            <kbd>⌃⌥⌘2</kbd>
+            <p>Inserts ² at the caret. ⌃⌥⌘ + key inserts the matching character.</p>
           </div>
           <div class="gesture">
-            <kbd>⌃⌥S</kbd>
-            <p>Opens the grid near the caret. Press the key shown on a cell.</p>
+            <kbd>⌃⌥⌘</kbd>
+            <p>Press ⌃⌥⌘ to open the palette near the caret. Then select your character.</p>
           </div>
           <div class="gesture">
             <kbd>Click</kbd>
@@ -64,18 +64,19 @@
           <div class="palette">
             <div class="palette-head">
               <span>Tiny Two</span>
-              <span>⌃⌥S</span>
+              <span>⌃⌥⌘</span>
             </div>
             <div class="grid" id="grid" role="group" aria-label="Symbol palette"></div>
+            <p class="palette-hint"><strong>⌃⌥⌘ + key</strong> inserts the matching character.</p>
           </div>
         </div>
       </section>
 
       <section id="settings">
         <h2>Settings</h2>
-        <p class="customize">Right-click the menu bar icon. Change a shortcut, give a palette symbol its own shortcut, or edit the grid: replace a character, or drag a cell onto another. The edit stays with the keyboard layout where you made it. Restore defaults puts the original shortcuts and grid back.</p>
+        <p class="customize">Right-click the menu bar icon. Give a palette symbol its own shortcut, or edit the grid: replace a character, or drag a cell onto another. The edit stays with the keyboard layout where you made it. Restore defaults puts the original shortcuts and grid back.</p>
         <figure class="settings-shot">
-          <img src="settings.png" width="1360" height="1312" alt="TinyTwo Settings window with the palette shortcut, the featured ² shortcut, the Control-Option plus key explanation, and the editable palette grid">
+          <img src="settings.png?v=2" width="1360" height="1312" alt="TinyTwo Settings window with the palette combination, one cell shortcut recorder, the Control-Option-Command plus key explanation, and the editable palette grid">
         </figure>
       </section>
 
@@ -83,7 +84,7 @@
         <h2>What TinyTwo asks</h2>
         <div class="facts">
           <p><strong>One permission</strong><span>Accessibility, so it can type into the app you are already using.</span></p>
-          <p><strong>The current layout</strong><span>Palette labels follow the active keyboard.</span></p>
+          <p><strong>The current layout</strong><span>Palette labels follow the active keyboard layout.</span></p>
           <p><strong>Clipboard unchanged</strong><span>The character is inserted directly.</span></p>
           <p><strong>Offline</strong><span>No network connection. No keystrokes recorded.</span></p>
         </div>
