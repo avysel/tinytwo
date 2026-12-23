@@ -80,3 +80,5 @@ feat: insert every superscript digit with one shortcut
 ## Release
 
 A release starts only when `.github/workflows/release.yml` is run by hand from the GitHub Actions tab. The workflow builds `TinyTwo.app`, signs it with the repository secrets `MACOS_CERTIFICATE_P12` and `MACOS_CERTIFICATE_PASSWORD`, and publishes `TinyTwo-X.Y.Z.zip` on the GitHub Release `vX.Y.Z` when the conventional commits require a new version.
+
+After the tag is created, the workflow writes the published `CFBundleShortVersionString` and `CFBundleVersion` into `App/Info.plist` and commits that change to `main`.

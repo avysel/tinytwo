@@ -76,3 +76,21 @@ jobs:
             --title "TinyTwo ${{ steps.version.outputs.version }}" \
             --notes-file changelog.md \
             "TinyTwo-${{ steps.version.outputs.version }}.zip"
+
+      - name: Commit source plist
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD}" App/Info.plist
+          if git diff --quiet -- App/Info.plist; then
+            echo "Source plist already matches the published app"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add App/Info.plist
+          git commit -m "chore: set Info.plist to ${VERSION}"
+          git push origin HEAD:main

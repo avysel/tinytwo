@@ -2,6 +2,10 @@ import AppKit
 import KeyboardShortcuts
 import ServiceManagement
 
+enum AppLinks {
+    static let website = URL(string: "https://avysel.github.io/tinytwo/")!
+}
+
 final class ShortcutTester {
     static let shared = ShortcutTester()
     private var handler: ((String) -> Void)?
@@ -311,6 +315,40 @@ final class OnboardingWindowController: NSWindowController {
         let continueButton = ClosureButton(title: "Continue", handler: onContinue)
         continueButton.frame = NSRect(x: 330, y: 24, width: 120, height: 28)
         root.addSubview(continueButton)
+
+        window.contentView = root
+        window.center()
+    }
+}
+
+final class AboutWindowController: NSWindowController {
+    convenience init() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 360, height: 176),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "About TinyTwo"
+        self.init(window: window)
+
+        let root = NSView(frame: window.contentView?.bounds ?? .zero)
+        let title = NSTextField(labelWithString: "TinyTwo")
+        title.font = .boldSystemFont(ofSize: 22)
+        title.frame = NSRect(x: 24, y: 124, width: 312, height: 28)
+        root.addSubview(title)
+
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let versionLabel = NSTextField(labelWithString: "Version \(version)")
+        versionLabel.frame = NSRect(x: 24, y: 92, width: 312, height: 20)
+        root.addSubview(versionLabel)
+
+        let website = ClosureButton(title: AppLinks.website.absoluteString) {
+            NSWorkspace.shared.open(AppLinks.website)
+        }
+        website.frame = NSRect(x: 24, y: 24, width: 312, height: 28)
+        website.setAccessibilityTitle("TinyTwo website")
+        root.addSubview(website)
 
         window.contentView = root
         window.center()

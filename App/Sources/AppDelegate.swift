@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let palette = PalettePanel()
     private var settingsController: SettingsWindowController?
+    private var aboutController: AboutWindowController?
     private var onboardingController: OnboardingWindowController?
     private var previousApp: NSRunningApplication?
     private var eventTap: CFMachPort?
@@ -149,6 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
+        menu.addItem(withTitle: "About TinyTwo", action: #selector(openAboutFromMenu), keyEquivalent: "")
         menu.addItem(withTitle: "Quit", action: #selector(quitApp), keyEquivalent: "")
         menu.items.forEach { $0.target = self }
         statusItem?.menu = menu
@@ -158,6 +160,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openSettingsFromMenu() {
         showSettings()
+    }
+
+    @objc private func openAboutFromMenu() {
+        showAbout()
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -451,6 +457,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         settingsController?.showWindow(nil)
         settingsController?.window?.makeKeyAndOrderFront(nil)
+    }
+
+    private func showAbout() {
+        if aboutController == nil {
+            aboutController = AboutWindowController()
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        aboutController?.showWindow(nil)
+        aboutController?.window?.makeKeyAndOrderFront(nil)
     }
 
     private func showOnboarding() {
