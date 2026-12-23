@@ -41,7 +41,7 @@ From the repository root:
 App/build.sh
 ```
 
-The script compiles the Swift sources and the vendored KeyboardShortcuts library, writes `TinyTwo.app` at the repository root, and signs it. `TinyTwo.app` is ignored by git.
+The script compiles the Swift sources and the vendored KeyboardShortcuts library, writes `TinyTwo.app` at the repository root, and signs it. It also embeds the official logo from `docs/logo.png` as the app icon. `TinyTwo.app` is ignored by git.
 
 Open the local build with:
 

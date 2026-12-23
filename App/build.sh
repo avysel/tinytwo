@@ -53,6 +53,22 @@ fi
 cp "$OUT/TinyTwo" "$APP/Contents/MacOS/TinyTwo"
 chmod +x "$APP/Contents/MacOS/TinyTwo"
 
+LOGO="$ROOT/docs/logo.png"
+ICONSET="$OUT/AppIcon.iconset"
+if [ ! -f "$LOGO" ]; then
+  echo "Missing official logo: $LOGO" >&2
+  exit 1
+fi
+rm -rf "$ICONSET"
+mkdir -p "$ICONSET"
+for size in 16 32 128 256 512; do
+  sips -z "$size" "$size" "$LOGO" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+  double=$((size * 2))
+  sips -z "$double" "$double" "$LOGO" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil --convert icns --output "$OUT/AppIcon.icns" "$ICONSET"
+cp "$OUT/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+
 # Localization bundle used by KeyboardShortcuts.
 mkdir -p "$APP/Contents/Resources/KeyboardShortcuts.bundle/Contents"
 cat > "$APP/Contents/Resources/KeyboardShortcuts.bundle/Contents/Info.plist" <<'EOF'
