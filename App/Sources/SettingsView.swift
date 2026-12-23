@@ -2,6 +2,10 @@ import AppKit
 import KeyboardShortcuts
 import ServiceManagement
 
+enum AppLinks {
+    static let website = URL(string: "https://avysel.github.io/tinytwo/")!
+}
+
 final class ShortcutTester {
     static let shared = ShortcutTester()
     private var handler: ((String) -> Void)?
@@ -339,10 +343,8 @@ final class AboutWindowController: NSWindowController {
         versionLabel.frame = NSRect(x: 24, y: 92, width: 312, height: 20)
         root.addSubview(versionLabel)
 
-        let website = ClosureButton(title: "https://avysel.github.io/tinytwo/") {
-            if let url = URL(string: "https://avysel.github.io/tinytwo/") {
-                NSWorkspace.shared.open(url)
-            }
+        let website = ClosureButton(title: AppLinks.website.absoluteString) {
+            NSWorkspace.shared.open(AppLinks.website)
         }
         website.frame = NSRect(x: 24, y: 24, width: 312, height: 28)
         website.setAccessibilityTitle("TinyTwo website")
