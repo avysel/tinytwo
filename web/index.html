@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TinyTwo — The missing ² key on Mac</title>
+    <meta name="description" content="TinyTwo is a menu bar app for Mac. One shortcut inserts ². A small palette holds the other hard-to-reach symbols.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="menubar">
+      <strong>TinyTwo</strong>
+      <nav aria-label="Page">
+        <a href="#demo">Demo</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/avysel/tinytwo">GitHub</a>
+        <span class="status-key" aria-hidden="true">2</span>
+      </nav>
+    </header>
+
+    <main class="wrap" id="content">
+      <div class="hero">
+        <div class="keycap" aria-hidden="true"><span>2</span></div>
+        <div>
+          <h1>The missing ² key, on Mac.</h1>
+          <p class="lede">One shortcut inserts ². A small palette holds the other hard-to-reach symbols. The active keyboard layout stays unchanged.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/avysel/tinytwo/releases/latest">Download for Mac</a>
+            <button class="btn btn-ghost" type="button" id="try-two">Try ²</button>
+            <span class="meta">macOS 13 or later · Apple Silicon · Free</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="demo">
+        <h2>In the text</h2>
+        <div class="demo">
+          <div class="doc-row">
+            <div class="doc" id="doc" aria-live="polite">The area is 12 m</div>
+            <button class="btn btn-ghost" type="button" id="clear">Clear</button>
+          </div>
+          <div class="palette">
+            <div class="palette-head">
+              <span>Tiny Two</span>
+              <span>⌃⌥S</span>
+            </div>
+            <div class="grid" id="grid" role="group" aria-label="Symbol palette"></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Three gestures</h2>
+        <div class="gestures">
+          <div class="gesture">
+            <kbd>⌃⌥2</kbd>
+            <p>Inserts ² at the caret. ⌃⌥3 inserts ³.</p>
+          </div>
+          <div class="gesture">
+            <kbd>⌃⌥S</kbd>
+            <p>Opens the grid near the caret. Press the key shown on a cell.</p>
+          </div>
+          <div class="gesture">
+            <kbd>Click</kbd>
+            <p>The menu bar icon opens the same palette.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What TinyTwo asks</h2>
+        <div class="facts">
+          <p><strong>One permission</strong><span>Accessibility, so it can type into the app you are already using.</span></p>
+          <p><strong>The current layout</strong><span>Palette labels follow the active keyboard.</span></p>
+          <p><strong>Clipboard unchanged</strong><span>The character is inserted directly.</span></p>
+          <p><strong>Offline</strong><span>No network connection. No keystrokes recorded.</span></p>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Install</h2>
+        <ol>
+          <li>Download the zip from the <a href="https://github.com/avysel/tinytwo/releases/latest">latest GitHub Release</a>.</li>
+          <li>Put <strong>TinyTwo.app</strong> in Applications.</li>
+          <li>Open the app. If macOS blocks the launch, right-click the app and choose Open.</li>
+          <li>Allow Accessibility, then look for the small ² in the menu bar.</li>
+        </ol>
+        <p class="note">This build is signed with a local certificate and is not notarized. macOS may ask you to confirm the first launch. On recent versions, you may also need System Settings → Privacy &amp; Security → Open Anyway.</p>
+      </section>
+
+      <footer>
+        <span>TinyTwo 1.1.0</span>
+        <span><a href="https://github.com/avysel/tinytwo">Source on GitHub</a></span>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
