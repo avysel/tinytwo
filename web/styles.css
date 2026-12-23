@@ -198,6 +198,19 @@ h1 {
   font-size: 13px;
 }
 
+.ph-badge {
+  display: inline-flex;
+  margin-top: 16px;
+  line-height: 0;
+}
+
+.ph-badge img {
+  display: block;
+  width: 250px;
+  max-width: 100%;
+  height: auto;
+}
+
 section {
   margin-top: 56px;
 }
