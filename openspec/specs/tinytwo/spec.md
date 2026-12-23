@@ -7,26 +7,26 @@ TinyTwo is a macOS menu bar app that inserts ² and other hard-to-reach symbols 
 ## Requirements
 
 ### Requirement: Direct superscript shortcuts
-The system SHALL insert ¹ when the user presses the direct ¹ shortcut, ² for the direct ² shortcut, ³ for the direct ³ shortcut, ⁴ for the direct ⁴ shortcut, ⁵ for the direct ⁵ shortcut, ⁶ for the direct ⁶ shortcut, ⁷ for the direct ⁷ shortcut, ⁸ for the direct ⁸ shortcut, ⁹ for the direct ⁹ shortcut, and ⁰ for the direct ⁰ shortcut. The default shortcuts SHALL be ⌃⌥1, ⌃⌥2, ⌃⌥3, ⌃⌥4, ⌃⌥5, ⌃⌥6, ⌃⌥7, ⌃⌥8, ⌃⌥9, and ⌃⌥0.
+The system SHALL insert the symbol currently on each digit-row cell when the user presses the base combination plus that digit key. On the default grid those symbols are ¹, ², ³, ⁴, ⁵, ⁶, ⁷, ⁸, ⁹, and ⁰, and the default shortcuts SHALL be the base combination plus 1, 2, 3, 4, 5, 6, 7, 8, 9, and 0.
 
 #### Scenario: Insert ² with the default shortcut
-- **WHEN** a text field is focused and the user presses ⌃⌥2
+- **WHEN** a text field is focused, the digit-row cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² is inserted at the caret
 
 #### Scenario: Insert ³ with the default shortcut
-- **WHEN** a text field is focused and the user presses ⌃⌥3
+- **WHEN** a text field is focused, the digit-row cell for 3 still shows ³, and the user presses the base combination plus 3
 - **THEN** ³ is inserted at the caret
 
 #### Scenario: Insert ¹ with the default shortcut
-- **WHEN** a text field is focused and the user presses ⌃⌥1
+- **WHEN** a text field is focused, the digit-row cell for 1 still shows ¹, and the user presses the base combination plus 1
 - **THEN** ¹ is inserted at the caret
 
 #### Scenario: Insert ⁴ with the default shortcut
-- **WHEN** a text field is focused and the user presses ⌃⌥4
+- **WHEN** a text field is focused, the digit-row cell for 4 still shows ⁴, and the user presses the base combination plus 4
 - **THEN** ⁴ is inserted at the caret
 
 #### Scenario: Insert ⁰ with the default shortcut
-- **WHEN** a text field is focused and the user presses ⌃⌥0
+- **WHEN** a text field is focused, the digit-row cell for 0 still shows ⁰, and the user presses the base combination plus 0
 - **THEN** ⁰ is inserted at the caret
 
 ### Requirement: Insertion does not use the clipboard
@@ -44,30 +44,30 @@ After an insertion, the system SHALL leave the previously focused text field foc
 - **THEN** the next typed characters appear in that same field at the caret
 
 ### Requirement: Direct insertion in common apps
-The system SHALL insert ² from ⌃⌥2 in TextEdit, Safari, Chrome, Word, VS Code, and Terminal when those apps accept simulated Unicode input. If an app ignores the simulated character, the system SHALL leave that exception documented.
+The system SHALL insert ² from the base combination plus 2 in TextEdit, Safari, Chrome, Word, VS Code, and Terminal when the digit-row cell for 2 still shows ² and those apps accept simulated Unicode input. If an app ignores the simulated character, the system SHALL leave that exception documented.
 
 #### Scenario: TextEdit insertion
-- **WHEN** TextEdit has a focused document and the user presses ⌃⌥2
+- **WHEN** TextEdit has a focused document, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² appears in the document
 
 #### Scenario: Safari insertion
-- **WHEN** a Safari text field is focused and the user presses ⌃⌥2
+- **WHEN** a Safari text field is focused, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² appears in that field
 
 #### Scenario: Chrome insertion
-- **WHEN** a Chrome text field is focused and the user presses ⌃⌥2
+- **WHEN** a Chrome text field is focused, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² appears in that field
 
 #### Scenario: Word insertion
-- **WHEN** Microsoft Word has a focused document and the user presses ⌃⌥2
+- **WHEN** Microsoft Word has a focused document, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² appears in the document
 
 #### Scenario: VS Code insertion
-- **WHEN** a VS Code editor is focused and the user presses ⌃⌥2
+- **WHEN** a VS Code editor is focused, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² appears in the editor
 
 #### Scenario: Terminal insertion
-- **WHEN** Terminal is focused and the user presses ⌃⌥2
+- **WHEN** Terminal is focused, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² appears at the Terminal prompt or input line
 
 ### Requirement: Active layout characters
@@ -165,7 +165,7 @@ If a saved grid still shows the previous default symbols for that layout, the sy
 - **THEN** the saved edited grid is kept
 
 ### Requirement: Keyboard palette flow
-The system SHALL open the palette with the default shortcut ⌃⌥S. After the palette is open, pressing an assigned key SHALL insert that cell's symbol. The match SHALL use the physical key code. If the pin is off, the palette SHALL close after that insertion. If the pin is on, the palette SHALL stay open. Pressing an empty cell key SHALL insert nothing. Digit keys SHALL work without Shift. A key SHALL be accepted even if ⌃ or ⌥ is still held. A key event that includes Command SHALL pass through and SHALL NOT insert a symbol.
+The system SHALL open the palette by releasing the base combination. After the palette is open, pressing an assigned key SHALL insert that cell's symbol by physical key code. Pin off closes the palette; pin on keeps it open. An empty cell inserts nothing. Digit keys work without Shift. A held base-combination modifier SHALL NOT block insertion. Command without the rest of the base combination SHALL pass through.
 
 #### Scenario: Insert from an assigned key
 - **WHEN** the palette is open, the pin is off, the active layout is French, and the user presses E
@@ -176,7 +176,7 @@ The system SHALL open the palette with the default shortcut ⌃⌥S. After the p
 - **THEN** no character is inserted
 
 #### Scenario: Keys work while modifiers remain held
-- **WHEN** the palette is open and ⌃ or ⌥ is still held
+- **WHEN** the palette is open and Control, Option, or Command from the base combination is still held
 - **THEN** an assigned key still inserts its symbol
 
 #### Scenario: Command shortcut passes through
@@ -305,7 +305,7 @@ The user SHALL be able to hide the menu bar icon. If the icon is hidden, relaunc
 - **THEN** Settings opens
 
 #### Scenario: Shortcuts work without the icon
-- **WHEN** the icon is hidden and the user presses ⌃⌥2
+- **WHEN** the icon is hidden, the cell for 2 still shows ², and the user presses the base combination plus 2
 - **THEN** ² is still inserted
 
 ### Requirement: Launch at login is available
@@ -320,47 +320,40 @@ The user SHALL be able to turn launch at login on or off from the right-click me
 - **THEN** TinyTwo is no longer registered to start at login
 
 ### Requirement: Default shortcuts work after install
-After installation, the system SHALL open the palette with ⌃⌥S and insert ¹ through ⁰ with ⌃⌥1 through ⌃⌥0. Other grid symbols that are not those superscripts SHALL have no default direct shortcut.
+After installation, the system SHALL open the palette by releasing the base combination and SHALL insert each filled cell's symbol with the base combination plus that cell's key. On the default grid, the base combination plus 1 through 0 SHALL insert ¹ through ⁰.
 
 #### Scenario: Fresh install shortcuts
 - **WHEN** TinyTwo has just been installed and Accessibility is granted
-- **THEN** ⌃⌥S opens the palette and ⌃⌥1 through ⌃⌥0 insert ¹ through ⁰
+- **THEN** releasing the base combination opens the palette and the base combination plus 1 through 0 inserts ¹ through ⁰
 
 ### Requirement: Shortcuts are editable and persist
-The user SHALL be able to replace the palette shortcut and the ² shortcut. A new shortcut SHALL replace the old one, work without relaunching, and remain after a restart. The other digit shortcuts SHALL keep the ⌃⌥ plus digit rule and SHALL NOT appear as a list of separate Settings recorders.
+The user SHALL be able to replace one cell's direct shortcut. A new shortcut SHALL replace the old one, work without relaunching, and remain after a restart. Settings SHALL NOT list a recorder for every cell. The palette chord SHALL stay the base combination and SHALL NOT have its own key recorder.
 
 #### Scenario: Replace the palette shortcut
-- **WHEN** the user records a new palette shortcut in Settings
-- **THEN** the new shortcut opens the palette immediately and still works after a restart
+- **WHEN** the user opens Settings
+- **THEN** Settings shows the base combination as the way to open the palette and does not offer a key recorder for that chord
 
 #### Scenario: Replace the ² shortcut
-- **WHEN** the user records a new ² shortcut in Settings
-- **THEN** the new shortcut inserts ² immediately and still works after a restart
-
-### Requirement: Direct superscripts ignore palette edits
-Each direct digit shortcut SHALL insert that digit's superscript character. Editing the matching palette cell SHALL NOT change the character inserted by that direct shortcut.
-
-#### Scenario: Edited digit cell does not change the direct shortcut
-- **WHEN** the palette cell for key 4 is changed to another symbol and the user presses ⌃⌥4
-- **THEN** ⁴ is inserted at the caret
+- **WHEN** the user records a new shortcut for the cell that shows ²
+- **THEN** the new shortcut inserts that cell's current symbol immediately and still works after a restart
 
 ### Requirement: Saved superscript shortcuts survive the digit shortcut update
-The system SHALL keep a ² or ³ shortcut the user already saved. After the update, a digit that had no direct shortcut SHALL use its new default.
+The system SHALL keep a direct shortcut the user already saved. After this update, a shortcut that is still a previous default SHALL use the new default.
 
 #### Scenario: Saved ² shortcut stays
 - **WHEN** the user has already saved a custom ² shortcut and TinyTwo is updated
 - **THEN** the saved shortcut still inserts ²
 
 #### Scenario: New digit shortcut uses the default after update
-- **WHEN** TinyTwo is updated and the user has never saved a ⁴ shortcut
-- **THEN** ⌃⌥4 inserts ⁴
+- **WHEN** TinyTwo is updated and the user has never changed the ⁴ shortcut from ⌃⌥4
+- **THEN** the base combination plus 4 inserts the symbol currently on that cell
 
 ### Requirement: Settings highlight the ² shortcut
-Settings SHALL provide a shortcut recorder for the palette and for ². Settings SHALL explain that ⌃⌥ + key inserts the matching character, with ⌃⌥ + key in bold. Settings SHALL NOT list a recorder for each digit from ¹ to ⁰.
+Settings SHALL explain that the base combination plus a key inserts the matching character, with the base combination plus key in bold. Settings SHALL NOT list a recorder for each digit from ¹ to ⁰. Settings SHALL keep one recorder for assigning a shortcut to a chosen palette cell.
 
 #### Scenario: Settings shows the featured ² shortcut
 - **WHEN** the user opens Settings
-- **THEN** a shortcut recorder is shown for the palette and for ², and Settings explains that ⌃⌥ + key inserts the matching character
+- **THEN** Settings explains that the base combination plus a key inserts the matching character, with that phrase's combination in bold
 
 #### Scenario: Settings does not list every digit shortcut
 - **WHEN** the user opens Settings
@@ -381,22 +374,22 @@ Settings SHALL provide a field that records the typed combination with immediate
 - **THEN** the app confirms that the shortcut arrived
 
 ### Requirement: Settings reachable from the icon
-If ⌃⌥S is already used by another app, the user SHALL be able to replace it in Settings opened by right-clicking the icon.
+If the base combination is already used by another app, the user SHALL still be able to open Settings by right-clicking the icon.
 
 #### Scenario: Open settings from the icon
 - **WHEN** the user chooses Settings from the right-click menu
 - **THEN** the shortcut settings are shown
 
 ### Requirement: Custom shortcuts survive the default change
-The system SHALL keep a palette shortcut the user already saved, unless that saved shortcut is the previous default ⌃⌥ and key code 10. In that case the system SHALL replace it with the new default ⌃⌥S.
+The system SHALL keep a shortcut the user already saved. A saved shortcut that is still a previous default SHALL move to the new default. Previous defaults include ⌃⌥ plus a palette key, and the previous palette shortcut ⌃⌥S, including the older palette default on key code 10.
 
 #### Scenario: Saved palette shortcut stays
-- **WHEN** the user has already saved a custom palette shortcut other than the previous default and TinyTwo is updated
+- **WHEN** the user has already saved a custom palette shortcut other than a previous default and TinyTwo is updated
 - **THEN** the saved shortcut still opens the palette
 
 #### Scenario: Previous default is updated
-- **WHEN** the saved palette shortcut is still the previous default on key code 10 and TinyTwo is updated
-- **THEN** the palette shortcut becomes ⌃⌥S
+- **WHEN** the saved palette shortcut is still ⌃⌥S or the older default on key code 10 and TinyTwo is updated
+- **THEN** releasing the base combination opens the palette
 
 ### Requirement: Settings show keys for the active layout
 Settings SHALL display shortcut keys according to the active keyboard layout.
@@ -514,3 +507,51 @@ The system SHALL request only Accessibility permission.
 #### Scenario: No extra permission prompt
 - **WHEN** TinyTwo first needs to insert a symbol or read the caret
 - **THEN** the only permission it asks for is Accessibility
+
+### Requirement: Base combination is one family
+The system SHALL use one base combination for the default palette chord and for every default direct shortcut. The default base combination SHALL be Control, Command, and Option.
+
+#### Scenario: Defaults share one family
+- **WHEN** TinyTwo is installed and the user has not customized shortcuts
+- **THEN** the palette chord and every filled-cell direct shortcut use Control, Command, and Option
+
+### Requirement: Base combination opens the palette
+Pressing and releasing the base combination, with no other key during that press, SHALL toggle the palette. The palette SHALL open near the caret, or near the mouse when the caret is unknown. A second release of the base combination SHALL close it.
+
+#### Scenario: Release opens the palette
+- **WHEN** the palette is closed and the user presses and releases the base combination without another key
+- **THEN** the palette opens and no character is inserted
+
+#### Scenario: A key during the chord does not open the palette
+- **WHEN** the user presses the base combination, then a key, then releases the base combination
+- **THEN** the palette does not open from that release
+
+#### Scenario: Second release closes the palette
+- **WHEN** the palette is open and the user presses and releases the base combination without another key
+- **THEN** the palette closes and no character is inserted
+
+### Requirement: Filled cells have a direct shortcut
+Each filled palette cell SHALL have a default direct shortcut of the base combination plus that cell's physical key. Pressing it SHALL insert the symbol currently on that cell. An empty cell SHALL have no direct shortcut.
+
+#### Scenario: Direct insert from a letter key
+- **WHEN** the active layout is French, the default grid is in use, and the user presses the base combination plus E
+- **THEN** ≈ is inserted and the palette stays closed
+
+#### Scenario: Empty cell has no direct shortcut
+- **WHEN** the active layout is French, the default grid is in use, and the user presses the base combination plus L
+- **THEN** no character is inserted
+
+#### Scenario: Edited cell changes the direct shortcut
+- **WHEN** the user changes the cell on key 4 to another symbol and presses the base combination plus that key
+- **THEN** the new symbol is inserted
+
+### Requirement: Palette shows the direct-shortcut label
+The palette SHALL show an English label under the grid. The label SHALL name the base combination and say that the base combination plus a key inserts the matching character. The bold part SHALL be the base combination plus key.
+
+#### Scenario: Label is visible
+- **WHEN** the palette opens
+- **THEN** the bottom label shows the base combination plus key and says it inserts the matching character
+
+#### Scenario: VoiceOver reads the label
+- **WHEN** VoiceOver is on and the palette is open
+- **THEN** the label can be announced

@@ -32,7 +32,6 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
     private let loginToggle = NSButton(checkboxWithTitle: "Launch at login", target: nil, action: nil)
     private var cellFields: [NSTextField] = []
     private var keyLabels: [NSTextField] = []
-    private var shortcutKeyLabels: [KeyboardShortcuts.Name: NSTextField] = [:]
     private let extraCellPopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private var extraRecorder: KeyboardShortcuts.RecorderCocoa?
 
@@ -60,7 +59,6 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
         for (index, label) in keyLabels.enumerated() where index < cells.count {
             label.stringValue = cells[index].keyLabel
         }
-        refreshShortcutKeyLabels()
         extraCellPopup.removeAllItems()
         for cell in cells where !cell.isEmpty {
             extraCellPopup.addItem(withTitle: "\(cell.symbol ?? "") (\(cell.keyLabel))")
@@ -81,42 +79,48 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
         title.frame = NSRect(x: 20, y: 579, width: 200, height: 28)
         root.addSubview(title)
 
-        addRecorderRow(to: root, title: "Open palette", name: .openPalette, y: 539)
-        addRecorderRow(to: root, title: "Insert ²", name: .insertSquared, y: 504, emphasized: true)
+        let paletteLabel = NSTextField(labelWithString: "Open palette")
+        paletteLabel.frame = NSRect(x: 20, y: 543, width: 240, height: 20)
+        root.addSubview(paletteLabel)
+        let paletteChord = NSTextField(labelWithString: ShortcutFamily.display)
+        paletteChord.font = .boldSystemFont(ofSize: 13)
+        paletteChord.frame = NSRect(x: 280, y: 543, width: 180, height: 20)
+        paletteChord.setAccessibilityLabel("Open palette \(ShortcutFamily.display)")
+        root.addSubview(paletteChord)
 
         let digitHint = NSTextField(wrappingLabelWithString: "")
         digitHint.attributedStringValue = Self.digitShortcutHint()
-        digitHint.frame = NSRect(x: 20, y: 466, width: 640, height: 32)
+        digitHint.frame = NSRect(x: 20, y: 504, width: 640, height: 32)
         root.addSubview(digitHint)
 
-        extraCellPopup.frame = NSRect(x: 20, y: 430, width: 240, height: 26)
+        extraCellPopup.frame = NSRect(x: 20, y: 468, width: 240, height: 26)
         extraCellPopup.target = self
         extraCellPopup.action = #selector(extraCellChanged)
         root.addSubview(extraCellPopup)
         let extraRecorder = KeyboardShortcuts.RecorderCocoa(for: .cellShortcut(1))
-        extraRecorder.frame = NSRect(x: 280, y: 430, width: 180, height: 26)
+        extraRecorder.frame = NSRect(x: 280, y: 468, width: 180, height: 26)
         root.addSubview(extraRecorder)
         self.extraRecorder = extraRecorder
 
         let testButton = NSButton(title: "Test", target: self, action: #selector(armTest))
-        testButton.frame = NSRect(x: 20, y: 392, width: 90, height: 28)
+        testButton.frame = NSRect(x: 20, y: 430, width: 90, height: 28)
         root.addSubview(testButton)
-        testLabel.frame = NSRect(x: 120, y: 396, width: 520, height: 20)
+        testLabel.frame = NSRect(x: 120, y: 434, width: 520, height: 20)
         testLabel.textColor = .secondaryLabelColor
         root.addSubview(testLabel)
 
         iconToggle.target = self
         iconToggle.action = #selector(toggleIcon)
-        iconToggle.frame = NSRect(x: 20, y: 360, width: 360, height: 22)
+        iconToggle.frame = NSRect(x: 20, y: 398, width: 360, height: 22)
         root.addSubview(iconToggle)
 
         loginToggle.target = self
         loginToggle.action = #selector(toggleLogin)
-        loginToggle.frame = NSRect(x: 20, y: 334, width: 360, height: 22)
+        loginToggle.frame = NSRect(x: 20, y: 372, width: 360, height: 22)
         root.addSubview(loginToggle)
 
         let paletteTitle = NSTextField(labelWithString: "Palette: change a symbol, or drag a cell onto another")
-        paletteTitle.frame = NSRect(x: 20, y: 300, width: 620, height: 20)
+        paletteTitle.frame = NSRect(x: 20, y: 338, width: 620, height: 20)
         root.addSubview(paletteTitle)
 
         cellFields = []
@@ -126,7 +130,7 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
             let row = cell.id / 10
             let field = DraggableSymbolField(frame: NSRect(
                 x: 20 + CGFloat(column) * 64,
-                y: 250 - CGFloat(row) * 52,
+                y: 288 - CGFloat(row) * 52,
                 width: 58,
                 height: 24
             ))
@@ -156,61 +160,7 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
     }
 
     private static func digitShortcutHint() -> NSAttributedString {
-        let regular: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12),
-            .foregroundColor: NSColor.secondaryLabelColor
-        ]
-        let bold: [NSAttributedString.Key: Any] = [
-            .font: NSFont.boldSystemFont(ofSize: 12),
-            .foregroundColor: NSColor.secondaryLabelColor
-        ]
-        let hint = NSMutableAttributedString(string: "⌃⌥ + key", attributes: bold)
-        hint.append(NSAttributedString(string: " inserts the matching character.", attributes: regular))
-        return hint
-    }
-
-    private func addRecorderRow(
-        to root: NSView,
-        title: String,
-        name: KeyboardShortcuts.Name,
-        y: CGFloat,
-        emphasized: Bool = false
-    ) {
-        let label = NSTextField(labelWithString: title)
-        if emphasized {
-            label.font = .boldSystemFont(ofSize: 13)
-        }
-        label.frame = NSRect(x: 20, y: y + 4, width: 240, height: 20)
-        root.addSubview(label)
-        let recorder = KeyboardShortcuts.RecorderCocoa(for: name) { [weak self] shortcut in
-            self?.rejectUnsafeShortcut(shortcut, name: name)
-        }
-        recorder.frame = NSRect(x: 280, y: y, width: 180, height: 26)
-        root.addSubview(recorder)
-        let keyLabel = NSTextField(labelWithString: "")
-        keyLabel.frame = NSRect(x: 470, y: y + 4, width: 40, height: 20)
-        keyLabel.textColor = .secondaryLabelColor
-        root.addSubview(keyLabel)
-        shortcutKeyLabels[name] = keyLabel
-    }
-
-    private func refreshShortcutKeyLabels() {
-        let labels = KeyboardLayout.currentLabels()
-        for (name, field) in shortcutKeyLabels {
-            guard let key = KeyboardShortcuts.getShortcut(for: name)?.carbonKeyCode
-                    ?? name.defaultShortcut?.carbonKeyCode
-            else {
-                field.stringValue = ""
-                continue
-            }
-            let code = UInt16(key)
-            if let label = labels[code] {
-                field.stringValue = label
-            } else {
-                let raw = KeyboardLayout.currentCharacters()[code] ?? ""
-                field.stringValue = KeyboardLayout.displayLabel(raw)
-            }
-        }
+        ShortcutFamily.hint
     }
 
     func controlTextDidEndEditing(_ notification: Notification) {
@@ -275,15 +225,6 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
         cells[index].symbol = symbol.isEmpty ? nil : symbol
         SettingsStore.shared.cells = cells
         onCellsChange?(cells)
-    }
-
-    private func rejectUnsafeShortcut(_ shortcut: KeyboardShortcuts.Shortcut?, name: KeyboardShortcuts.Name) {
-        guard let shortcut else { return }
-        let modifiers = shortcut.modifiers.subtracting([.capsLock, .numericPad, .function])
-        if modifiers.isEmpty || modifiers == .shift {
-            KeyboardShortcuts.setShortcut(nil, for: name)
-            NSSound.beep()
-        }
     }
 }
 
