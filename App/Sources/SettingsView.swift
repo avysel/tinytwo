@@ -317,6 +317,42 @@ final class OnboardingWindowController: NSWindowController {
     }
 }
 
+final class AboutWindowController: NSWindowController {
+    convenience init() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 360, height: 176),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "About TinyTwo"
+        self.init(window: window)
+
+        let root = NSView(frame: window.contentView?.bounds ?? .zero)
+        let title = NSTextField(labelWithString: "TinyTwo")
+        title.font = .boldSystemFont(ofSize: 22)
+        title.frame = NSRect(x: 24, y: 124, width: 312, height: 28)
+        root.addSubview(title)
+
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let versionLabel = NSTextField(labelWithString: "Version \(version)")
+        versionLabel.frame = NSRect(x: 24, y: 92, width: 312, height: 20)
+        root.addSubview(versionLabel)
+
+        let website = ClosureButton(title: "https://avysel.github.io/tinytwo/") {
+            if let url = URL(string: "https://avysel.github.io/tinytwo/") {
+                NSWorkspace.shared.open(url)
+            }
+        }
+        website.frame = NSRect(x: 24, y: 24, width: 312, height: 28)
+        website.setAccessibilityTitle("TinyTwo website")
+        root.addSubview(website)
+
+        window.contentView = root
+        window.center()
+    }
+}
+
 final class DraggableSymbolField: NSTextField, NSDraggingSource {
     var onDropCell: ((Int, Int) -> Void)?
 

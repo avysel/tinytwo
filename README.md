@@ -45,7 +45,7 @@ The palette is a 4×10 grid with 36 symbols. Each filled cell shows a symbol and
 
 The palette title is Tiny Two. A small pin sits on the same row. With the pin off, inserting a symbol closes the palette. With the pin on, the palette stays open so you can insert another symbol. A click outside the palette still closes it.
 
-Left-click the menu bar icon to open the same palette. Right-click it for Settings, Launch at login, and Quit.
+Left-click the menu bar icon to open the same palette. Right-click it for Settings, Launch at login, About TinyTwo, and Quit.
 
 In Settings you can change shortcuts, edit or move palette cells, hide the menu bar icon, and restore the defaults. If the icon is hidden, open TinyTwo again to get Settings back.
 
