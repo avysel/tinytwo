@@ -1,5 +1,4 @@
 import AppKit
-import QuartzCore
 
 final class PalettePanel: NSPanel {
     var onPick: ((PaletteCell) -> Void)?
@@ -35,9 +34,9 @@ final class PalettePanel: NSPanel {
         container.autoresizingMask = [.width, .height]
         container.material = .popover
         container.state = .active
-        container.wantsLayer = true
-        container.layer?.cornerRadius = 10
+        container.maskImage = Self.roundedMask(radius: 10)
         contentView = container
+        invalidateShadow()
 
         titleLabel.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
         titleLabel.textColor = .labelColor
@@ -172,6 +171,18 @@ final class PalettePanel: NSPanel {
     private func cocoaPoint(fromQuartz point: CGPoint) -> NSPoint {
         let height = NSScreen.screens.first?.frame.maxY ?? 0
         return NSPoint(x: point.x, y: height - point.y)
+    }
+
+    private static func roundedMask(radius: CGFloat) -> NSImage {
+        let side = radius * 2 + 1
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        image.resizingMode = .stretch
+        return image
     }
 }
 
