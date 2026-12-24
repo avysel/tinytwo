@@ -208,25 +208,17 @@ h2 {
 }
 
 .demo {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-}
-
-.doc-row {
-  display: flex;
-  gap: 10px;
-  align-items: stretch;
-  margin-bottom: 14px;
+  width: 75%;
+  margin-inline: auto;
 }
 
 .doc {
   flex: 1;
   min-height: 64px;
   padding: 14px 16px;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--bg);
+  background: var(--paper);
   font-size: 22px;
 }
 
@@ -240,9 +232,20 @@ h2 {
 }
 
 .palette {
+  width: 86%;
+  margin: 18px 0 0 28px;
   background: var(--palette);
   border-radius: 12px;
   padding: 10px;
+}
+
+.palette-pin {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--muted);
+  -webkit-mask: url("pin.png") center / contain no-repeat;
+  mask: url("pin.png") center / contain no-repeat;
 }
 
 .palette-head {
@@ -375,8 +378,13 @@ li + li {
   max-width: 40em;
 }
 
+.customize + .customize {
+  margin-top: 12px;
+}
+
 .settings-shot {
-  margin: 18px 0 0;
+  width: 75%;
+  margin: 18px auto 0;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -408,12 +416,18 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .wrap {
-    padding-top: 36px;
+  .demo,
+  .settings-shot {
+    width: 100%;
   }
 
-  .doc-row {
-    flex-direction: column;
+  .palette {
+    width: 92%;
+    margin-left: 16px;
+  }
+
+  .wrap {
+    padding-top: 36px;
   }
 
   .cell {

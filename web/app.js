@@ -15,7 +15,6 @@
   var selected = 1;
   var grid = document.getElementById("grid");
   var doc = document.getElementById("doc");
-  var clearButton = document.getElementById("clear");
   var tryButton = document.getElementById("try-two");
 
   function renderDoc() {
@@ -72,13 +71,6 @@
   tryButton.addEventListener("click", function () {
     insert("²", 1);
     document.getElementById("demo").scrollIntoView({ block: "nearest" });
-  });
-
-  clearButton.addEventListener("click", function () {
-    text = start;
-    selected = 1;
-    renderDoc();
-    markSelected();
   });
 
   renderDoc();
