@@ -101,8 +101,7 @@ The release Action signs with the repository secrets `MACOS_CERTIFICATE_P12` and
 
 ## Product constraints
 
-- Ask only for the Accessibility permission
-- Do not record keystrokes
-- Do not open a network connection
+- Ask for Accessibility
+- Do not store or send keystrokes
+- Do not make a network request of its own
 - Do not insert through the clipboard
-- Keep `PRD.md` unchanged unless the user asks

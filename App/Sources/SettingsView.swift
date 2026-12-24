@@ -418,7 +418,7 @@ final class OnboardingWindowController: NSWindowController {
         title.frame = NSRect(x: 24, y: 190, width: 430, height: 28)
         root.addSubview(title)
 
-        let body = NSTextField(wrappingLabelWithString: "TinyTwo inserts ² and other symbols into the current app. macOS asks for the Accessibility permission so TinyTwo can insert a symbol and read the caret position. No other permission is requested.")
+        let body = NSTextField(wrappingLabelWithString: "TinyTwo inserts ² and other symbols into the current app. TinyTwo asks for the Accessibility permission so it can insert a symbol and read the caret position.")
         body.frame = NSRect(x: 24, y: 90, width: 430, height: 90)
         root.addSubview(body)
 
