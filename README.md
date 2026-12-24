@@ -8,6 +8,8 @@ TinyTwo is a menu bar app for Mac. It inserts `¹` through `⁰` and other missi
 
 Some keyboard layouts have no `²` key, and other symbols such as `³`, `×`, `½`, or `→` are missing or slow to type. The character viewer works, but it interrupts writing. TinyTwo inserts those symbols and leaves the active layout unchanged.
 
+Website: [https://avysel.github.io/tinytwo/](https://avysel.github.io/tinytwo/)
+
 ## Get the app
 
 Download `TinyTwo-X.Y.Z.zip` from the [GitHub Releases](https://github.com/avysel/tinytwo/releases). Unpack it and copy `TinyTwo.app`.
@@ -73,7 +75,7 @@ Turn on TinyTwo. If it is not in the list, add `/Applications/TinyTwo.app`. Then
 
 Without this permission the palette can open, but no character is inserted.
 
-TinyTwo asks for no other permission. It records no keystrokes, and it makes no network connection.
+TinyTwo asks for Accessibility. Launch at login uses the standard macOS login item. TinyTwo does not store or send keystrokes. It makes no network request of its own. Opening the website from About uses the system browser.
 
 Searching System Settings for “Accessibility” often opens VoiceOver and Zoom. That is a different page.
 
@@ -82,3 +84,7 @@ Searching System Settings for “Accessibility” often opens VoiceOver and Zoom
 Local build steps are in [DEVELOPERS.md](DEVELOPERS.md). The script writes `TinyTwo.app` at the root of the repository. That app is not committed.
 
 KeyboardShortcuts is vendored under `Vendor/KeyboardShortcuts` and is under the MIT license.
+
+## Feedback
+
+If something does not work, or if you want a change, [open an issue](https://github.com/avysel/tinytwo/issues). Bug reports and evolution requests are welcome.

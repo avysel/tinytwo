@@ -576,25 +576,25 @@ The shortcut recorder in Settings SHALL use English labels even when the Mac lan
 - **THEN** the recorder prompt is in English
 
 ### Requirement: No keystroke recording
-The system SHALL NOT record or store the user's keystrokes.
+The system SHALL NOT store or send the user's keystrokes.
 
 #### Scenario: Typing is not logged
 - **WHEN** the user types normally or uses a TinyTwo shortcut
 - **THEN** TinyTwo does not write those keystrokes to disk or send them elsewhere
 
 ### Requirement: No network connection
-The system SHALL NOT open a network connection.
+The system SHALL NOT make a network request of its own. Opening the website from About SHALL use the system browser.
 
 #### Scenario: App stays offline
 - **WHEN** TinyTwo launches and the user inserts a symbol
 - **THEN** TinyTwo makes no network request
 
 ### Requirement: Accessibility is the only requested permission
-The system SHALL request only Accessibility permission.
+The system SHALL request Accessibility permission. Launch at login SHALL use the standard macOS login item.
 
 #### Scenario: No extra permission prompt
 - **WHEN** TinyTwo first needs to insert a symbol or read the caret
-- **THEN** the only permission it asks for is Accessibility
+- **THEN** the permission it asks for is Accessibility
 
 ### Requirement: Base combination is one family
 The system SHALL use one base combination for the default palette chord and for every default direct shortcut. The default base combination SHALL be Control, Command, and Option.

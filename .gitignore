@@ -4,3 +4,7 @@ TinyTwo.app/
 scripts/__pycache__/
 .signing/
 openspec/changes/
+*.p12
+*.pem
+*.password
+.env

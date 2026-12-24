@@ -18,7 +18,7 @@ Open a pull request against `main`.
 - Update `README.md` when the user-facing behaviour changes.
 - Do not commit a `.p12` file, a certificate password, or any other secret.
 
-TinyTwo asks only for the Accessibility permission. It does not record keystrokes, open a network connection, or insert text through the clipboard. Keep those constraints.
+TinyTwo asks for Accessibility. It does not store or send keystrokes, make a network request of its own, or insert text through the clipboard. Keep those constraints.
 
 ## Commits
 

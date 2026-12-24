@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <title>TinyTwo — The missing ² key on Mac</title>
     <meta name="description" content="TinyTwo is a menu bar app for Mac. ⌃⌥⌘ + 2 inserts ². Many other characters are available. A small palette holds the other hard-to-reach symbols.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -30,7 +31,7 @@
           <h1>The missing ² key, on Mac.</h1>
           <p class="lede"><b>⌃⌥⌘ + 2</b> inserts <b>²</b>.<br>Many other characters are available.<br>The active keyboard layout stays unchanged.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/avysel/tinytwo/releases/latest">Download for Mac</a>
+            <a class="btn btn-primary" href="https://github.com/avysel/tinytwo/releases/latest" target="_blank" rel="noopener noreferrer">Download for Mac</a>
             <button class="btn btn-ghost" type="button" id="try-two">Try ²</button>
             <span class="meta">macOS 13 or later · Apple Silicon · Free</span>
           </div>
@@ -82,10 +83,10 @@
       <section>
         <h2>What TinyTwo asks</h2>
         <div class="facts">
-          <p><strong>One permission</strong><span>Accessibility, so it can type into the app you are already using.</span></p>
+          <p><strong>One permission</strong><span>Accessibility. Launch at login uses the standard macOS login item.</span></p>
           <p><strong>The current layout</strong><span>Palette labels follow the active keyboard layout.</span></p>
           <p><strong>Clipboard unchanged</strong><span>The character is inserted directly.</span></p>
-          <p><strong>Offline</strong><span>No network connection. No keystrokes recorded.</span></p>
+          <p><strong>Offline</strong><span>No network request of its own. Keystrokes are not stored or sent.</span></p>
         </div>
       </section>
 
