@@ -102,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         palette.onCancel = { [weak self] in
             self?.closePalette()
         }
-        palette.reload(cells: SettingsStore.shared.cells)
+        palette.reload(cells: SettingsStore.shared.cells, extendedPaletteSlots: SettingsStore.shared.extendedPaletteCells)
     }
 
     private func registerHotkeys() {
@@ -200,7 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         previousApp = NSWorkspace.shared.frontmostApplication
-        palette.reload(cells: SettingsStore.shared.cells)
+        palette.reload(cells: SettingsStore.shared.cells, extendedPaletteSlots: SettingsStore.shared.extendedPaletteCells)
         palette.onPinToggle = { [weak self] _ in
             self?.keepInsertionTargetFrontmost()
         }
@@ -496,11 +496,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.onIconVisibilityChange = { [weak self] _ in self?.applyIconVisibility() }
             controller.onCellsChange = { [weak self] cells in
                 SettingsStore.shared.refreshCellShortcuts()
-                self?.palette.reload(cells: cells)
+                self?.palette.reload(cells: cells, extendedPaletteSlots: SettingsStore.shared.extendedPaletteCells)
+            }
+            controller.onExtendedPaletteChange = { [weak self] in
+                self?.palette.reload(
+                    cells: SettingsStore.shared.cells,
+                    extendedPaletteSlots: SettingsStore.shared.extendedPaletteCells
+                )
             }
             settingsController = controller
         }
-        settingsController?.reload()
+        settingsController?.prepareForShow()
         NSApp.activate(ignoringOtherApps: true)
         settingsController?.showWindow(nil)
         settingsController?.window?.makeKeyAndOrderFront(nil)
@@ -553,7 +559,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             SettingsStore.shared.refreshCellShortcuts()
             let cells = SettingsStore.shared.cells
             if self.palette.isVisible {
-                self.palette.reload(cells: cells)
+                self.palette.reload(cells: cells, extendedPaletteSlots: SettingsStore.shared.extendedPaletteCells)
             }
             self.settingsController?.reload()
         }

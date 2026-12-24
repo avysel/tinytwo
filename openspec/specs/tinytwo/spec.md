@@ -114,7 +114,7 @@ When the active keyboard layout changes, the system SHALL update palette labels 
 - **THEN** palette labels use that input method's keyboard layout
 
 ### Requirement: Default grid layout
-The system SHALL show a 4×10 grid matching the 40 main keys. Assigned cells SHALL display the symbol and its key for the active layout. Empty cells SHALL stay hidden until a symbol is placed there. The default assigned symbols SHALL be: ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁰, ₂ ↑ ≈ ≠ ≤ ≥ × ÷ ± ⁻, ← ↓ → ¼ ½ ¾ ‰, and √ ∞ Δ π µ Ø ✓ ✗ •.
+The system SHALL show a 4×10 keyboard grid matching the 40 main keys. Assigned keyboard cells SHALL display the symbol and its key for the active layout. Empty keyboard cells SHALL stay hidden until a symbol is placed there. The default assigned symbols SHALL be: ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁰, ₂ ↑ ≈ ≠ ≤ ≥ × ÷ ± ⁻, ← ↓ → ¼ ½ ¾ ‰, and √ ∞ Δ π µ Ø ✓ ✗ •.
 
 #### Scenario: Default assigned count
 - **WHEN** the palette opens with default cells
@@ -165,7 +165,7 @@ If a saved grid still shows the previous default symbols for that layout, the sy
 - **THEN** the saved edited grid is kept
 
 ### Requirement: Keyboard palette flow
-The system SHALL open the palette by releasing the base combination. After the palette is open, pressing an assigned key SHALL insert that cell's symbol by physical key code. Pin off shows the press, then closes the palette; pin on keeps it open. An empty cell inserts nothing. Digit keys work without Shift. A held base-combination modifier SHALL NOT block insertion. Command without the rest of the base combination SHALL pass through.
+The system SHALL open the palette by releasing the base combination. After the palette is open, pressing an assigned keyboard key SHALL insert that keyboard cell's symbol by physical key code. Pin off shows the press, then closes the palette; pin on keeps it open. An empty keyboard cell inserts nothing. Digit keys work without Shift. A held base-combination modifier SHALL NOT block insertion. Command without the rest of the base combination SHALL pass through.
 
 #### Scenario: Insert from an assigned key
 - **WHEN** the palette is open, the pin is off, the active layout is French, and the user presses E
@@ -184,7 +184,7 @@ The system SHALL open the palette by releasing the base combination. After the p
 - **THEN** no symbol is inserted and the Command shortcut reaches the frontmost app
 
 ### Requirement: Palette keyboard navigation
-While the palette is open, arrow keys SHALL move a selection among visible cells, Return SHALL insert the selected cell, Escape SHALL close without inserting, and a click SHALL still insert. Return SHALL show the same press as a click or an assigned key. This SHALL work on every layout. An arrow key or Return that includes Command SHALL pass through and SHALL NOT move the selection or insert a symbol.
+While the palette is open, arrow keys SHALL move a selection among visible cells in the keyboard grid and, when it is shown, the extended palette. Return SHALL insert the selected cell, Escape SHALL close without inserting, and a click SHALL still insert. Return SHALL show the same press as a click or an assigned key. This SHALL work on every layout. An arrow key or Return that includes Command SHALL pass through and SHALL NOT move the selection or insert a symbol.
 
 #### Scenario: Arrows and Return insert
 - **WHEN** the palette is open and the user moves the selection with an arrow key, then presses Return
@@ -194,8 +194,12 @@ While the palette is open, arrow keys SHALL move a selection among visible cells
 - **WHEN** the palette is open and the user presses Command with an arrow key
 - **THEN** the selection does not move and the Command shortcut reaches the frontmost app
 
+#### Scenario: Arrows move into the extended palette
+- **WHEN** the extended palette is visible, the palette is open, and the user moves the selection down from the keyboard grid
+- **THEN** a visible extended palette cell becomes selected
+
 ### Requirement: Mouse palette flow
-A click on a visible palette cell SHALL insert that cell's symbol into the app that is frontmost at insertion time. The clicked cell SHALL show the short press. If the pin is off, the palette SHALL stay visible for that press, then close. If the pin is on, the palette SHALL stay open.
+A click on a visible palette cell, including a filled extended palette cell, SHALL insert that cell's symbol into the app that is frontmost at insertion time. The clicked cell SHALL show the short press. If the pin is off, the palette SHALL stay visible for that press, then close. If the pin is on, the palette SHALL stay open.
 
 #### Scenario: Click inserts into the previous app
 - **WHEN** the user opens the palette from the menu bar icon and clicks a cell
@@ -204,6 +208,10 @@ A click on a visible palette cell SHALL insert that cell's symbol into the app t
 #### Scenario: Pinned click follows the current app
 - **WHEN** the pin is on, the palette is open, the user switches to another app, and then clicks a cell
 - **THEN** that cell's symbol is inserted in the app that is frontmost at the click
+
+#### Scenario: Click inserts an extended palette cell
+- **WHEN** the extended palette is visible, the user opens the palette from the menu bar icon, and clicks a filled extended palette cell
+- **THEN** that extended palette cell shows the press and its character is inserted in the app used just before
 
 ### Requirement: Palette position
 The system SHALL open the keyboard palette near the caret. If the caret position is unknown, the system SHALL open the palette near the mouse. The vertical placement SHALL use the primary screen height when converting that point. The system SHALL show the palette in less than 100 ms as a proposed target.
@@ -258,7 +266,7 @@ The palette SHALL show a small pin control. The pin SHALL start off. A click on 
 - **THEN** the pin changes state and no symbol is inserted
 
 ### Requirement: Pinned palette stays open after insertion
-When the pin is off, inserting a symbol from the palette SHALL show the press, then close the palette. When the pin is on, inserting a symbol from the palette SHALL leave the palette open so another symbol can be inserted. This SHALL apply to insertion from a cell click, from the matching key, and from Return.
+When the pin is off, inserting a symbol from the palette SHALL show the press, then close the palette. When the pin is on, inserting a symbol from the palette SHALL leave the palette open so another symbol can be inserted. This SHALL apply to insertion from a keyboard cell click, from an extended palette cell click, from the matching key, and from Return.
 
 #### Scenario: Unpinned click closes the palette
 - **WHEN** the pin is off and the user clicks a filled cell
@@ -276,8 +284,12 @@ When the pin is off, inserting a symbol from the palette SHALL show the press, t
 - **WHEN** the pin is on and the user inserts two symbols from the palette
 - **THEN** both symbols are inserted and the palette is still open after the second insertion
 
+#### Scenario: Pinned extended palette click keeps the palette open
+- **WHEN** the pin is on, the extended palette is visible, and the user clicks a filled extended palette cell
+- **THEN** that extended palette character is inserted and the palette stays open
+
 ### Requirement: Palette insertion shows a key press
-When the palette is open, a click on a filled cell, an assigned key, or Return on the selected cell SHALL show the same short press on that cell. The cell SHALL darken and sit slightly inset, like a virtual keyboard key, then return to rest. Insertion SHALL start without waiting for the press to finish.
+When the palette is open, a click on a filled keyboard cell or extended palette cell, an assigned key, or Return on the selected cell SHALL show the same short press on that cell. The cell SHALL darken and sit slightly inset, like a virtual keyboard key, then return to rest. Insertion SHALL start without waiting for the press to finish.
 
 #### Scenario: Click shows the press
 - **WHEN** the palette is open and the user clicks a filled cell
@@ -298,6 +310,10 @@ When the palette is open, a click on a filled cell, an assigned key, or Return o
 #### Scenario: Insertion does not wait for the press
 - **WHEN** the palette is open and the user activates a filled cell
 - **THEN** the symbol insertion starts while the cell is still showing the press
+
+#### Scenario: Extended palette click shows the press
+- **WHEN** the extended palette is visible, the palette is open, and the user clicks a filled extended palette cell
+- **THEN** that extended palette cell shows the short press
 
 ### Requirement: Unpinned close waits for the press
 When the pin is off, inserting from the open palette SHALL keep the palette visible for the press, then close it. During that press, a second click on a filled cell, an assigned key, or Return SHALL NOT insert another symbol.
@@ -340,7 +356,7 @@ The system SHALL remember whether the pin is on or off for the next palette open
 - **THEN** the next palette opening shows the pin on
 
 ### Requirement: Left click opens the palette under the menu bar
-A left click on the menu bar icon SHALL open the same palette grid under the menu bar.
+A left click on the menu bar icon SHALL open the same palette under the menu bar.
 
 #### Scenario: Icon click shows the grid
 - **WHEN** the user left-clicks the TinyTwo menu bar icon
@@ -455,36 +471,48 @@ Settings SHALL display shortcut keys according to the active keyboard layout.
 - **THEN** the displayed shortcut keys match the new layout
 
 ### Requirement: Cell order stays stable
-The system SHALL NOT change cell order on its own while the keyboard layout stays the same. Each visible cell SHALL display its key. When the layout changes, the system SHALL show that layout's saved grid, or the default grid with the new labels.
+The system SHALL NOT change keyboard cell order on its own while the keyboard layout stays the same. Each visible keyboard cell SHALL display its key. Extended palette cell order SHALL stay the same until the user moves an extended palette cell. When the layout changes, the system SHALL show that layout's saved keyboard grid, or the default grid with the new labels, and SHALL keep the extended palette unchanged.
 
 #### Scenario: Order unchanged after use
 - **WHEN** the user inserts several symbols and reopens the palette without changing layout
-- **THEN** every cell is still in the same position and still shows its key
+- **THEN** every keyboard cell is still in the same position and still shows its key
 
 #### Scenario: Layout change shows that layout's grid
 - **WHEN** the user changes the keyboard layout and reopens the palette
 - **THEN** the palette shows the key labels of the new layout, and that layout's saved grid or the default grid
 
+#### Scenario: Extended palette order stays after layout change
+- **WHEN** the extended palette shows two filled cells, the user changes layout, and the palette reopens
+- **THEN** those extended palette cells stay in the same order and still show no key
+
 ### Requirement: Cells can be edited and moved
-The user SHALL be able to assign another character to a cell and move a cell by drag and drop. A modified or moved cell SHALL remain after a restart, for the layout on which it was edited.
+The user SHALL be able to assign another character to a keyboard cell and move a keyboard cell by drag and drop. A modified or moved keyboard cell SHALL remain after a restart, for the layout on which it was edited.
 
 #### Scenario: Edited cell survives restart
 - **WHEN** the user changes a cell and later restarts TinyTwo with the same layout
 - **THEN** the palette shows the modified cell
 
 ### Requirement: Restore defaults after confirmation
-Settings SHALL provide Restore defaults. After confirmation, the system SHALL undo all shortcut changes and all cell changes on every layout.
+Settings SHALL provide Restore defaults. After confirmation, the system SHALL undo all shortcut changes and all keyboard cell changes on every layout. Restore defaults SHALL leave extended palette cells unchanged. The confirmation SHALL say that the extended palette is kept.
 
 #### Scenario: Confirmed restore
 - **WHEN** the user confirms Restore defaults
 - **THEN** shortcuts return to the current defaults and every layout returns to its default grid
 
+#### Scenario: Restore keeps extended palette cells
+- **WHEN** an extended palette cell shows € and the user confirms Restore defaults
+- **THEN** the extended palette still shows €
+
 ### Requirement: Edits are stored per layout
-The system SHALL save cell edits separately for each keyboard layout. A layout with no edits SHALL use that layout's default grid.
+The system SHALL save keyboard cell edits separately for each keyboard layout. A layout with no edits SHALL use that layout's default grid. Extended palette cells SHALL NOT be stored per layout.
 
 #### Scenario: Other layout keeps its default
 - **WHEN** the user edits a cell on one layout and then switches to a layout never edited
 - **THEN** the palette shows the default grid of the new layout
+
+#### Scenario: Extended palette cells stay after a layout switch
+- **WHEN** the user fills an extended palette cell on one layout and then switches to another layout
+- **THEN** the palette still shows that extended palette cell
 
 ### Requirement: Existing edits migrate to the active layout
 On the first launch after this change, the system SHALL attach the previously saved grid to the keyboard layout active at that launch.
@@ -501,11 +529,15 @@ On first launch, the system SHALL show a screen that explains the Accessibility 
 - **THEN** a welcome screen explains the permission and can open the Accessibility setting
 
 ### Requirement: VoiceOver announces each cell
-Each palette cell SHALL be announced by VoiceOver.
+Each palette cell SHALL be announced by VoiceOver. A keyboard cell SHALL be announced with its symbol and key. An extended palette cell SHALL be announced with its character.
 
 #### Scenario: VoiceOver reads a cell
 - **WHEN** VoiceOver is on and the palette is open
 - **THEN** moving to a cell announces that cell's symbol and key
+
+#### Scenario: VoiceOver reads an extended palette cell
+- **WHEN** VoiceOver is on, the extended palette is visible, and the user moves to a filled extended palette cell
+- **THEN** that cell is announced with its character and without a key
 
 ### Requirement: Contrast follows the system
 Palette contrast SHALL follow the system appearance and contrast settings.
@@ -587,7 +619,7 @@ Pressing and releasing the base combination, with no other key during that press
 - **THEN** the palette closes and no character is inserted
 
 ### Requirement: Filled cells have a direct shortcut
-Each filled palette cell SHALL have a default direct shortcut of the base combination plus that cell's physical key. Pressing it SHALL insert the symbol currently on that cell. An empty cell SHALL have no direct shortcut.
+Each filled keyboard cell SHALL have a default direct shortcut of the base combination plus that cell's physical key. Pressing it SHALL insert the symbol currently on that cell. An empty keyboard cell SHALL have no direct shortcut. An extended palette cell SHALL have no direct shortcut.
 
 #### Scenario: Direct insert from a letter key
 - **WHEN** the active layout is French, the default grid is in use, and the user presses the base combination plus E
@@ -602,7 +634,7 @@ Each filled palette cell SHALL have a default direct shortcut of the base combin
 - **THEN** the new symbol is inserted
 
 ### Requirement: Palette shows the direct-shortcut label
-The palette SHALL show an English label under the grid. The label SHALL name the base combination and say that the base combination plus a key inserts the matching character. The bold part SHALL be the base combination plus key.
+The palette SHALL show an English label under the keyboard grid, or under the extended palette when that panel is visible. The label SHALL name the base combination and say that the base combination plus a key inserts the matching character. The bold part SHALL be the base combination plus key.
 
 #### Scenario: Label is visible
 - **WHEN** the palette opens
@@ -611,3 +643,96 @@ The palette SHALL show an English label under the grid. The label SHALL name the
 #### Scenario: VoiceOver reads the label
 - **WHEN** VoiceOver is on and the palette is open
 - **THEN** the label can be announced
+
+### Requirement: Extended palette is optional and click-only
+When at least one extended palette cell is filled, the palette SHALL show a second 4×10 panel under the keyboard grid. A filled extended palette cell SHALL show its character and SHALL NOT show a key. Extended palette cells SHALL have no physical-key insertion and no direct shortcut. Empty extended palette cells SHALL stay hidden.
+
+#### Scenario: Filled extended palette appears
+- **WHEN** at least one extended palette cell is filled and the palette opens
+- **THEN** the second panel shows that filled cell without a key label
+
+#### Scenario: Empty extended palette cells stay hidden
+- **WHEN** the extended palette is visible and some extended palette cells are empty
+- **THEN** those empty extended palette cells are hidden
+
+#### Scenario: Extended palette cell has no direct shortcut
+- **WHEN** an extended palette cell shows € and the palette is closed
+- **THEN** no base-combination shortcut inserts € from that extended palette cell
+
+### Requirement: Extended palette starts empty and stays hidden
+On a fresh install, every extended palette cell SHALL be empty. While every extended palette cell is empty, the palette SHALL hide the second panel and SHALL show only the keyboard grid.
+
+#### Scenario: Fresh install hides the extended palette
+- **WHEN** TinyTwo has just been installed and the palette opens
+- **THEN** the palette shows the keyboard grid and does not show the extended palette
+
+#### Scenario: Clearing the last extended palette cell hides the panel
+- **WHEN** the user clears the last filled extended palette cell and reopens the palette
+- **THEN** the extended palette is hidden
+
+### Requirement: Settings edits the extended palette
+Settings SHALL show an Extended palette accordion. The accordion SHALL stay collapsed while every cell is empty, and SHALL be open when at least one cell is filled. The user SHALL type or paste into a field, drag a field onto another, and clear a field to remove that symbol.
+
+#### Scenario: Typed extended palette symbol appears in the palette
+- **WHEN** the user types € into an extended palette field and opens the palette
+- **THEN** the extended palette shows €
+
+#### Scenario: Pasted extended palette symbol appears in the palette
+- **WHEN** the user pastes € into an extended palette field and opens the palette
+- **THEN** the extended palette shows €
+
+#### Scenario: Cleared extended palette field removes the cell
+- **WHEN** the user clears a filled extended palette field and opens the palette
+- **THEN** that extended palette cell is hidden
+
+#### Scenario: Moved extended palette cell survives restart
+- **WHEN** the user drags an extended palette cell onto another and later restarts TinyTwo
+- **THEN** Settings and the palette keep the new extended palette order
+
+### Requirement: An extended palette cell holds one character
+An extended palette field SHALL keep one character. If the user types or pastes more than one character, the field SHALL keep the first character and discard the rest. A pasted emoji SHALL be accepted when it is one character.
+
+#### Scenario: Extra typed characters are discarded
+- **WHEN** the user types :-) into an empty extended palette field
+- **THEN** the field keeps : and does not keep - or )
+
+#### Scenario: Extra pasted characters are discarded
+- **WHEN** the user pastes :-) into an empty extended palette field
+- **THEN** the field keeps : and does not keep - or )
+
+#### Scenario: One pasted emoji is kept
+- **WHEN** the user pastes one emoji that is one character into an empty extended palette field
+- **THEN** the field keeps that emoji
+
+### Requirement: Extended palette duplicates are allowed
+The system SHALL keep the same character in more than one extended palette cell, and in both a keyboard cell and an extended palette cell, when the user places it there.
+
+#### Scenario: Same symbol on the grid and in the extended palette
+- **WHEN** the keyboard grid already shows € and the user also puts € in an extended palette cell
+- **THEN** both cells keep €
+
+#### Scenario: Same symbol twice in the extended palette
+- **WHEN** the user puts € in two extended palette cells
+- **THEN** both extended palette cells keep €
+
+### Requirement: Extended palette cells ignore the keyboard layout
+The system SHALL store extended palette cells independently of the keyboard layout. Changing layout SHALL keep the same extended palette characters in the same extended palette order.
+
+#### Scenario: Layout change keeps extended palette cells
+- **WHEN** the extended palette shows €, the user changes the keyboard layout, and the palette reopens
+- **THEN** the extended palette still shows € in the same place
+
+### Requirement: Extended palette insertion uses click or Return
+A click on a filled extended palette cell, or Return while that cell is selected, SHALL insert its character. Arrow keys SHALL move the selection among visible cells in both panels. A physical key SHALL still insert only from the keyboard grid.
+
+#### Scenario: Click inserts an extended palette character
+- **WHEN** the palette is open, the pin is off, and the user clicks an extended palette cell that shows €
+- **THEN** € is inserted and the palette closes after the press
+
+#### Scenario: Arrows reach an extended palette cell
+- **WHEN** the extended palette is visible, the palette is open, and the user moves the selection from the keyboard grid into the extended palette, then presses Return
+- **THEN** the selected extended palette cell shows the press and its character is inserted
+
+#### Scenario: Physical key ignores the extended palette
+- **WHEN** the palette is open, an extended palette cell is selected, the active layout is French, and the user presses E
+- **THEN** ≈ is inserted from the keyboard grid and the selected extended palette character is not inserted
