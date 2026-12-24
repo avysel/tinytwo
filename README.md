@@ -40,6 +40,8 @@ This build is signed with a local certificate and is not notarized. macOS can bl
 
 The palette is a 4×10 grid with 36 symbols. Each filled cell shows a symbol and the key that inserts it. Default symbols of the same kind sit together: superscripts, comparisons, operators, fractions, and marks. Press that key, click the cell, or move with the arrow keys and press Return. `Esc` or a click outside the palette closes it and inserts nothing. The digit row is always labelled 1 to 0. Other labels follow the active layout. If you edit a cell, that edit stays with the layout where you made it. `⌃⌥⌘` plus the key inserts the symbol currently on that cell. An empty cell has no direct shortcut.
 
+A second 4×10 extended palette appears under the keyboard grid when at least one extended-palette cell is filled. Those cells show one character and no key. They have no shortcut. Click an extended-palette cell, or move to it with the arrow keys and press Return, to insert it. The extended palette starts empty and stays hidden until you fill a cell. Extended-palette cells stay the same on every keyboard layout.
+
 <p align="center">
   <img src="docs/palette.png" alt="TinyTwo palette" width="640">
 </p>
@@ -48,7 +50,7 @@ The palette title is Tiny Two. A small pin sits on the same row. A label under t
 
 Left-click the menu bar icon to open the same palette. Right-click it for Settings, Launch at login, About TinyTwo, and Quit.
 
-In Settings you can assign a shortcut to a chosen palette cell, edit or move palette cells, hide the menu bar icon, and restore the defaults. Settings shows `⌃⌥⌘` as the way to open the palette. If the icon is hidden, open TinyTwo again to get Settings back.
+In Settings you can assign a shortcut to a chosen palette cell, edit or move palette cells, hide the menu bar icon, and restore the defaults. Settings also has an Extended palette accordion. It stays collapsed while every extended-palette cell is empty. Open it to fill a cell. If any cell is filled, the accordion opens. Type or paste one character into an extended-palette field. Extra characters are discarded. Drag an extended-palette field onto another to reorder it. Clear a field to remove that character. Restore defaults resets shortcuts and the keyboard palette, and keeps the extended palette. Settings shows `⌃⌥⌘` as the way to open the palette. If the icon is hidden, open TinyTwo again to get Settings back.
 
 ## How it works
 

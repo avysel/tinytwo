@@ -9,6 +9,9 @@ enum PlacementTests {
         failures += checkLayouts()
         failures += checkBepo()
         failures += checkLayoutReading()
+        failures += checkBonusSlots()
+        failures += checkBonusClamp()
+        failures += checkBonusSurvivesRestoreKeys()
         if failures > 0 {
             fputs("\(failures) check(s) failed\n", stderr)
             exit(1)
@@ -199,5 +202,67 @@ enum PlacementTests {
             failures += 1
         }
         return failures
+    }
+
+    static func checkBonusSlots() -> Int {
+        let suite = "tinytwo.bonus.tests.empty"
+        guard let defaults = UserDefaults(suiteName: suite) else {
+            print("FAIL bonus suite missing")
+            return 1
+        }
+        defaults.removePersistentDomain(forName: suite)
+        let slots = ExtendedPaletteModel.load(from: defaults)
+        if slots.count == ExtendedPaletteModel.cellCount, slots.allSatisfy({ $0 == nil }) {
+            print("PASS fresh extended palette read returns 40 empty slots")
+            return 0
+        }
+        print("FAIL fresh bonus read \(slots.count) slots")
+        return 1
+    }
+
+    static func checkBonusClamp() -> Int {
+        var failures = 0
+        if ExtendedPaletteModel.clamp(":-)") == ":" {
+            print("PASS :-) clamps to :")
+        } else {
+            print("FAIL :-) clamp \(ExtendedPaletteModel.clamp(":-)") ?? "nil")")
+            failures += 1
+        }
+        let emoji = "😀"
+        if emoji.count == 1, ExtendedPaletteModel.clamp(emoji) == emoji {
+            print("PASS one emoji character is kept")
+        } else {
+            print("FAIL emoji clamp \(ExtendedPaletteModel.clamp(emoji) ?? "nil") count \(emoji.count)")
+            failures += 1
+        }
+        if ExtendedPaletteModel.clamp("") == nil {
+            print("PASS empty extended palette text clears the slot")
+        } else {
+            print("FAIL empty bonus text")
+            failures += 1
+        }
+        return failures
+    }
+
+    static func checkBonusSurvivesRestoreKeys() -> Int {
+        let suite = "tinytwo.bonus.tests.restore"
+        guard let defaults = UserDefaults(suiteName: suite) else {
+            print("FAIL bonus restore suite missing")
+            return 1
+        }
+        defaults.removePersistentDomain(forName: suite)
+        var slots = ExtendedPaletteModel.emptySlots
+        slots[0] = "€"
+        ExtendedPaletteModel.save(slots, to: defaults)
+        defaults.removeObject(forKey: "tinytwo.cells")
+        defaults.removeObject(forKey: "tinytwo.cellsByLayout")
+        let loaded = ExtendedPaletteModel.load(from: defaults)
+        defaults.removePersistentDomain(forName: suite)
+        if loaded.first == "€" {
+            print("PASS filled extended palette slot survives keyboard restore keys")
+            return 0
+        }
+        print("FAIL bonus slot after restore keys \(String(describing: loaded.first))")
+        return 1
     }
 }

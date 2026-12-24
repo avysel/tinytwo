@@ -86,6 +86,11 @@ final class SettingsStore {
         set { defaults.set(newValue, forKey: palettePinnedKey) }
     }
 
+    var extendedPaletteCells: [String?] {
+        get { ExtendedPaletteModel.load(from: defaults) }
+        set { ExtendedPaletteModel.save(newValue, to: defaults) }
+    }
+
     func prepareDirectShortcuts() {
         _ = KeyboardShortcuts.Name.openPalette
         _ = KeyboardShortcuts.Name.superscriptShortcuts
@@ -121,6 +126,7 @@ final class SettingsStore {
     func restoreDefaults() {
         defaults.removeObject(forKey: legacyCellsKey)
         defaults.removeObject(forKey: cellsByLayoutKey)
+        // Extended palette cells stay in tinytwo.extendedPalette.
         extraShortcuts = [:]
         KeyboardShortcuts.setShortcut(nil, for: .openPalette)
         for name in KeyboardShortcuts.Name.superscriptShortcutNames {

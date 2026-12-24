@@ -66,11 +66,14 @@ final class PalettePanel: NSPanel {
         applyPinnedAppearance()
     }
 
-    func reload(cells: [PaletteCell]) {
+    func reload(cells: [PaletteCell], extendedPaletteSlots: [String?] = SettingsStore.shared.extendedPaletteCells) {
         gridView.clearPress()
-        gridView.cells = cells
+        let showExtendedPalette = ExtendedPaletteModel.hasFilled(extendedPaletteSlots)
+        gridView.showsExtendedPalette = showExtendedPalette
+        gridView.cells = showExtendedPalette ? cells + ExtendedPaletteModel.cells(from: extendedPaletteSlots) : cells
         gridView.selectFirstVisibleCell()
         gridView.needsDisplay = true
+        resizeForExtendedPalette(showExtendedPalette)
         setPinned(SettingsStore.shared.palettePinned)
         updateContrast()
     }
@@ -129,8 +132,18 @@ final class PalettePanel: NSPanel {
             x: 8,
             y: footerHeight + 6,
             width: bounds.width - 16,
-            height: gridHeight
+            height: gridView.showsExtendedPalette ? gridHeight * 2 : gridHeight
         )
+    }
+
+    private func resizeForExtendedPalette(_ showExtendedPalette: Bool) {
+        let height: CGFloat = showExtendedPalette ? 412 : 232
+        var next = frame
+        let delta = height - next.height
+        next.size.height = height
+        next.origin.y -= delta
+        setFrame(next, display: true)
+        layoutPalette()
     }
 
     private func applyPinnedAppearance() {
@@ -229,12 +242,13 @@ final class PalettePinButton: NSButton {
 
 final class PaletteGridView: NSView {
     var cells: [PaletteCell] = []
+    var showsExtendedPalette = false
     var increasedContrast = false
     var reduceMotion = false
     var onPick: ((PaletteCell) -> Void)?
     static let pressDuration: TimeInterval = 0.1
     private let columns = 10
-    private let rows = 4
+    private var rows: Int { showsExtendedPalette ? 8 : 4 }
     private var selectedID: Int?
     private var pressedID: Int?
     private var pressAmount: CGFloat = 0
@@ -273,15 +287,21 @@ final class PaletteGridView: NSView {
                 .foregroundColor: NSColor.secondaryLabelColor
             ]
             let symbolSize = symbol.size(withAttributes: symbolAttrs)
+            let showsKey = cell.id < GridModel.cellCount
             symbol.draw(
-                at: NSPoint(x: keyRect.midX - symbolSize.width / 2, y: keyRect.minY + 6),
+                at: NSPoint(
+                    x: keyRect.midX - symbolSize.width / 2,
+                    y: showsKey ? keyRect.minY + 6 : keyRect.midY - symbolSize.height / 2
+                ),
                 withAttributes: symbolAttrs
             )
-            let keySize = cell.keyLabel.size(withAttributes: keyAttrs)
-            cell.keyLabel.draw(
-                at: NSPoint(x: keyRect.midX - keySize.width / 2, y: keyRect.maxY - keySize.height - 5),
-                withAttributes: keyAttrs
-            )
+            if showsKey {
+                let keySize = cell.keyLabel.size(withAttributes: keyAttrs)
+                cell.keyLabel.draw(
+                    at: NSPoint(x: keyRect.midX - keySize.width / 2, y: keyRect.maxY - keySize.height - 5),
+                    withAttributes: keyAttrs
+                )
+            }
         }
     }
 
@@ -341,7 +361,11 @@ final class PaletteGridView: NSView {
         cells.filter { !$0.isEmpty }.map { cell in
             let element = NSAccessibilityElement()
             element.setAccessibilityRole(.button)
-            element.setAccessibilityLabel("\(cell.symbol ?? ""), key \(cell.keyLabel)")
+            if cell.id < GridModel.cellCount {
+                element.setAccessibilityLabel("\(cell.symbol ?? ""), key \(cell.keyLabel)")
+            } else {
+                element.setAccessibilityLabel(cell.symbol ?? "")
+            }
             element.setAccessibilityParent(self)
             let rect = rectForCell(cell, size: cellSize)
             element.setAccessibilityFrame(window?.convertToScreen(convert(rect, to: nil)) ?? rect)
