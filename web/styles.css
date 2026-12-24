@@ -375,6 +375,10 @@ li + li {
   max-width: 40em;
 }
 
+.customize + .customize {
+  margin-top: 12px;
+}
+
 .settings-shot {
   margin: 18px 0 0;
   background: var(--paper);
